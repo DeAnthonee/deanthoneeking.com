@@ -89,6 +89,10 @@ to one skin only.
 
 - **Reduced motion:** with `prefers-reduced-motion: reduce` (or the Reduce motion toggle) the deck becomes a plain
   scroll-snapped page with every effect on its still frame (`html[data-motion=reduce]` in `css/base.css`).
+- **Without JavaScript:** `index.html` ships `data-motion="reduce"`, the still scroll-snapped page, and a `<noscript>`
+  Neo-Swiss stylesheet; the picker switches to `full` before first paint unless the system asks for less.
+- **Small red text in Neo-Swiss:** `--red` is for large type. Small text uses `--red-ink` on paper, `--red-lit` on ink
+  or photos, `--red-deep` over busy light ground; each keeps 4.5:1.
 - **`@view-transition { navigation: auto }`** in `css/base.css`, and the poster-to-page view transition in the router.
 - **The keyboard:** arrow keys, Page Up/Down, Space, Home and End move between scenes; Tab reaches every link, tile and
   card in order (`js/deck.js`, the `keydown` handlers).
