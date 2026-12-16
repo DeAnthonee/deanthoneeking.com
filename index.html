@@ -10,20 +10,21 @@
 <script>
 /* The skin picker (DESIGN.md). Which skin: ?skin=<name> in the URL, else PIN, else the one this browser was shown
    before, else a weighted draw. The pick is stored, set on <html data-skin> before any stylesheet loads (no flash
-   of the other skin), and only that skin's stylesheet is fetched. ?skin=reset forgets the stored pick. */
+   of the other skin), and only that skin's stylesheet is fetched (both skins' painters.js are loaded; each registers itself). ?skin=reset forgets the stored pick. */
 (function () {
   var WEIGHTS = { 'brutalism': 1, 'neo-swiss': 1 }; // a first visit's odds; 0 leaves a skin out of the draw
   var PIN = '';                                     // a skin's name here shows it to everyone (?skin= still works)
   var KEY = 'deanthoneeking.skin';
   var ok = function (x) { return !!x && Object.prototype.hasOwnProperty.call(WEIGHTS, x); };
   var ls = null, q = null, s = null, k, r, t = 0;
-  try { ls = window.localStorage; q = new URLSearchParams(location.search).get('skin'); } catch (e) {}
+  try { q = new URLSearchParams(location.search).get('skin'); } catch (e) {}
+  try { ls = window.localStorage; } catch (e) {}
   if (q === 'reset') { try { ls.removeItem(KEY); } catch (e) {} }
   if (ok(q)) s = q;
   else if (ok(PIN)) s = PIN;
   else { try { s = ls.getItem(KEY); } catch (e) {} if (!ok(s)) s = null; }
   if (!s) { for (k in WEIGHTS) t += WEIGHTS[k]; r = Math.random() * t; for (k in WEIGHTS) { s = k; if ((r -= WEIGHTS[k]) < 0) break; } }
-  if (s !== PIN) { try { ls.setItem(KEY, s); } catch (e) {} }
+  if (!ok(PIN)) { try { ls.setItem(KEY, s); } catch (e) {} }
   window.SKIN = s;
   document.documentElement.setAttribute('data-skin', s);
   // the HTML ships the still, scroll-snapped page (data-motion=reduce) so it reads without JavaScript; with it, the

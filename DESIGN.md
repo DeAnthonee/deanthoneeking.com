@@ -33,13 +33,14 @@ still lands on the System scene. Project pages are `#/projects/inplay` and `#/pr
 
 A few lines at the top of `<head>` in `index.html`, before any stylesheet. In order, the skin is:
 
-1. `?skin=brutalism` or `?skin=neo-swiss` in the address (always wins; it is also stored);
+1. `?skin=brutalism` or `?skin=neo-swiss` in the address (always wins, and works even when storage is blocked; it is also stored, unless a `PIN` is set);
 2. else `PIN`, when it names a skin;
 3. else the skin this browser was given before (`localStorage`, key `deanthoneeking.skin`);
 4. else a weighted draw from `WEIGHTS` (50/50 today), which is stored.
 
 It sets `<html data-skin="...">` and writes that skin's one `<link rel="stylesheet">` before the page paints, so there
-is never a flash of the other skin and the other skin's CSS is never fetched. `?skin=reset` forgets the stored pick and
+is never a flash of the other skin and the other skin's CSS is never fetched (both skins' `painters.js` are always
+loaded; each only registers its painters). `?skin=reset` forgets the stored pick and
 draws again. The pick holds across the project pages (they are part of the same page, and the old addresses forward
 with `?skin=` kept).
 

@@ -287,26 +287,6 @@ let hintT = setTimeout(() => dismissHint(), 6500);
 function dismissHint() { clearTimeout(hintT); hint && hint.classList.add('gone'); }
 
 /* ---------- input: wheel and trackpad scrub, touch swipes, keys ---------- */
-let wheelIdle = 0, wheelLock = false, wheelBase = 0;
-false && addEventListener('wheel', (e) => { // v5: the steady wheel lives in v5.js
-  if (reduced() || !deck || e.ctrlKey) return;
-  e.preventDefault();
-  let dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
-  if (Math.abs(e.deltaX) > Math.abs(dy)) return;
-  if (Math.abs(dy) >= 60 && Number.isInteger(dy)) dy *= 2.4; // a mouse wheel's notch: a third of the way
-  clearTimeout(wheelIdle);
-  wheelIdle = setTimeout(() => {
-    wheelLock = false;
-    if (deck.scrub !== null) deck.goTo(deck.scrub - wheelBase >= 0.5 ? wheelBase + 1 : deck.scrub - wheelBase <= -0.5 ? wheelBase - 1 : wheelBase, { snap: true });
-  }, 240);
-  if (wheelLock) return;
-  if (deck.scrub === null) { wheelBase = deck.tw ? deck.tw.to : Math.round(deck.pos); deck.tw = null; deck.scrub = deck.pos; dismissHint(); }
-  deck.scrub = clamp(deck.scrub + dy / (innerHeight * 0.9), Math.max(0, wheelBase - 1), Math.min(deck.N - 1, wheelBase + 1));
-  const d = deck.scrub - wheelBase;
-  if (Math.abs(d) >= 0.5) { wheelLock = true; deck.goTo(wheelBase + Math.sign(d), { snap: true }); return; }
-  deck.loop();
-}, { passive: false });
-
 let tch = null;
 addEventListener('touchstart', (e) => {
   if (reduced() || !deck || deck.tw || e.touches.length > 1) { tch = null; return; }
