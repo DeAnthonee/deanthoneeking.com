@@ -1,342 +1,268 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-motion="reduce">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DeAnthonee King — Software Engineer</title>
-<meta name="description" content="Android & Kotlin engineer. Builder and host of live multiplayer web games — play them right here.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --ink:#0c0b0e; --paper:#f4f0e6; --red:#e32431; --red-deep:#9c1420;
-    --volt:#ffd400;   /* power grid */
-    --cyan:#2fd6d0;   /* tokyo */
-    --emerald:#3ecf7a;/* rate robbers */
-    --violet:#b36bff; /* chameleon */
-    --tangerine:#ff8c3b; /* risky business */
-    --magenta:#ff4fb0;   /* big boss */
-    --chilli:#e63b2e;    /* spice dial */
-    --amber:#ffb547;     /* late line */
-    --teal:#1fb5a8;      /* say what now */
-    --inkblue:#3a5a9b;   /* alibis */
-    --curtain:#b3122e;   /* ham it up */
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{background:var(--ink);color:var(--paper);font:500 16px/1.6 "Archivo",system-ui,sans-serif;overflow-x:hidden}
-  a{text-decoration:none;color:inherit}
-  .wrap{max-width:1020px;margin:0 auto;padding:0 20px}
-
-  /* ransom headings: Anton, per-letter tilt */
-  .rk{font-family:"Anton",Impact,sans-serif;letter-spacing:.02em;line-height:1.02;text-transform:uppercase}
-  .rk span{display:inline-block}
-  .rk .w{white-space:nowrap}
-  .rk .w span{display:inline-block}
-  .rk span:nth-child(3n+1){transform:rotate(-4deg) translateY(-2px)}
-  .rk span:nth-child(3n+2){transform:rotate(3deg) translateY(2px)}
-  .rk span:nth-child(4n+3){transform:rotate(-2deg) scale(1.08)}
-  .rk .alt{background:var(--paper);color:var(--ink);padding:0 .08em;transform:rotate(-5deg) translateY(-3px)}
-  .rk .red{color:var(--red)}
-
-  /* ============ HERO ============ */
-  .hero{position:relative;background:var(--red);min-height:560px;display:flex;align-items:stretch;
-    background-image:radial-gradient(rgba(0,0,0,.25) 1.2px, transparent 1.3px);background-size:14px 14px}
-  .hero::after{content:"";position:absolute;inset:auto 0 -2px 0;height:90px;background:var(--ink);
-    clip-path:polygon(0 68%, 100% 0, 100% 100%, 0 100%)}
-  .hero-inner{position:relative;z-index:2;display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.1fr);
-    gap:24px;max-width:1020px;margin:0 auto;padding:56px 20px 120px;width:100%}
-
-  /* portrait: free-floating cutout over an ink burst, Persona style */
-  .portrait{position:relative;display:flex;align-items:flex-end;justify-content:center}
-  .portrait .burst{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%) rotate(-2.5deg);
-    width:min(330px,80%);height:82%;background:var(--ink);
-    clip-path:polygon(6% 0, 100% 3%, 94% 98%, 0 100%);
-    box-shadow:14px 14px 0 rgba(0,0,0,.35)}
-  .portrait .burst::before{content:"";position:absolute;inset:10px;border:3px solid var(--paper);
-    clip-path:polygon(6% 0, 100% 3%, 94% 98%, 0 100%);opacity:.25}
-  .portrait img{position:relative;z-index:1;width:min(420px,100%);height:auto;
-    filter:drop-shadow(14px 10px 0 rgba(0,0,0,.4));margin-bottom:-60px}
-  .portrait .tag{position:absolute;z-index:2;bottom:28px;left:50%;transform:translateX(-50%) rotate(-3deg);
-    background:var(--paper);color:var(--ink);font-family:"Anton";font-size:14px;letter-spacing:.14em;
-    padding:6px 14px;box-shadow:5px 5px 0 var(--ink)}
-
-  .hero-menu{display:flex;flex-direction:column;justify-content:center;gap:6px}
-  .crown{font-family:"Anton";font-size:14px;letter-spacing:.3em;color:var(--ink);
-    background:var(--paper);display:inline-block;width:max-content;padding:4px 12px;transform:rotate(-2deg);
-    box-shadow:5px 5px 0 var(--ink)}
-  h1.rk{font-size:clamp(44px,8vw,84px);margin:16px 0 4px;color:var(--paper);
-    text-shadow:5px 5px 0 var(--ink)}
-  .role{font-family:"Anton";font-size:clamp(16px,2.6vw,22px);letter-spacing:.06em;text-transform:uppercase;
-    color:var(--ink);background:var(--paper);display:inline-block;width:max-content;max-width:100%;
-    padding:5px 14px;transform:rotate(1.5deg);box-shadow:6px 6px 0 var(--ink)}
-  .menu{margin-top:30px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-  .menu a{font-family:"Anton";text-transform:uppercase;font-size:clamp(22px,3.6vw,32px);
-    color:var(--paper);background:var(--ink);padding:4px 18px 6px;letter-spacing:.04em;
-    box-shadow:7px 7px 0 rgba(0,0,0,.35);transition:transform .12s}
-  .menu a:nth-child(1){transform:rotate(-2deg)}
-  .menu a:nth-child(2){transform:rotate(1.4deg) translateX(26px)}
-  .menu a:nth-child(3){transform:rotate(-1.2deg) translateX(52px)}
-  .menu a:nth-child(4){transform:rotate(2deg) translateX(78px)}
-  .menu a:hover{transform:scale(1.06) rotate(0deg);color:var(--ink);background:var(--paper)}
-
-  /* ============ SECTIONS ============ */
-  section{position:relative;padding:72px 0 84px}
-  .kick{font-family:"Anton";letter-spacing:.24em;font-size:13px;text-transform:uppercase;
-    color:var(--ink);background:var(--red);display:inline-block;padding:4px 12px;transform:rotate(-2deg);
-    box-shadow:4px 4px 0 var(--paper)}
-  h2.rk{font-size:clamp(34px,5.5vw,56px);margin:18px 0 10px}
-  .lede{color:#c9c3b4;max-width:620px;margin-bottom:34px;font-size:17px}
-
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:26px}
-  .card{--acc:var(--red);position:relative;color:var(--ink);
-    padding:26px 22px 22px;transform:rotate(-.6deg);transition:transform .12s}
-  /* The torn-paper shape lives on a pseudo-element so clip-path doesn't clip the stickers. */
-  .card::before{content:"";position:absolute;inset:0;z-index:0;background:var(--paper);
-    border:3px solid var(--ink);clip-path:polygon(0 3%, 100% 0, 98% 100%, 2% 97%);
-    box-shadow:10px 10px 0 var(--acc)}
-  .card>*{position:relative;z-index:1}
-  .card:nth-child(even){transform:rotate(.8deg)}
-  .card:hover{transform:rotate(0) scale(1.025)}
-  .card h3{font-family:"Anton";font-size:26px;text-transform:uppercase;letter-spacing:.03em;margin:10px 0 8px}
-  .card h3 b{color:var(--acc);-webkit-text-stroke:1px var(--ink)}
-  .card p{font-size:15px;line-height:1.55;color:#2b2824}
-  .meta{display:block;margin-top:12px;font-weight:700;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#6b6456}
-  .enter{display:inline-block;margin-top:14px;font-family:"Anton";text-transform:uppercase;font-size:15px;
-    background:var(--ink);color:var(--paper);padding:5px 14px;transform:rotate(-1.5deg);box-shadow:4px 4px 0 var(--acc)}
-  .live{position:absolute;z-index:2;top:-14px;right:14px;background:var(--acc);color:var(--ink);
-    font-family:"Anton";font-size:13px;letter-spacing:.1em;padding:6px 12px;border:3px solid var(--ink);
-    transform:rotate(6deg);box-shadow:4px 4px 0 var(--ink)}
-  .wip{position:absolute;z-index:2;top:-14px;right:14px;color:var(--paper);
-    font-family:"Anton";font-size:13px;letter-spacing:.1em;padding:6px 12px;border:3px solid var(--ink);
-    transform:rotate(-5deg);box-shadow:4px 4px 0 var(--ink);
-    background:repeating-linear-gradient(-45deg,var(--ink) 0 9px,var(--acc) 9px 18px);
-    text-shadow:1px 1px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),
-      -1px 1px 0 var(--ink),2px 2px 0 var(--ink)}
-  .g-pg{--acc:var(--volt)} .g-tk{--acc:var(--cyan)} .g-rr{--acc:var(--emerald)} .g-ch{--acc:var(--violet)} .g-rb{--acc:var(--tangerine)} .g-bb{--acc:var(--magenta)} .g-sd{--acc:var(--chilli)} .g-ll{--acc:var(--amber)} .g-sw{--acc:var(--teal)} .g-al{--acc:var(--inkblue)} .g-hu{--acc:var(--curtain)}
-
-  /* projects on red slab */
-  .slab{background:var(--red);color:var(--paper);
-    clip-path:polygon(0 4%, 100% 0, 100% 96%, 0 100%);padding:96px 0 110px;
-    background-image:radial-gradient(rgba(0,0,0,.25) 1.2px, transparent 1.3px);background-size:14px 14px}
-  .slab .kick{background:var(--ink);color:var(--paper);box-shadow:4px 4px 0 rgba(0,0,0,.4)}
-  .slab .lede{color:#ffd9d9}
-  .slab .card::before{box-shadow:10px 10px 0 var(--ink)}
-  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  .chip{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
-    border:2px solid var(--ink);padding:3px 10px;transform:rotate(-1deg)}
-  .chip:nth-child(even){transform:rotate(1.4deg)}
-
-  .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px}
-  .how div{background:transparent;border:3px solid var(--paper);padding:20px;
-    clip-path:polygon(0 0, 100% 2%, 99% 100%, 1% 98%);transform:rotate(-.5deg)}
-  .how div:nth-child(even){transform:rotate(.7deg);border-color:var(--red)}
-  .how strong{font-family:"Anton";display:block;text-transform:uppercase;letter-spacing:.06em;
-    font-size:16px;color:var(--red);margin-bottom:8px}
-  .how div:nth-child(even) strong{color:var(--paper)}
-  .how p{font-size:14px;color:#c9c3b4}
-
-  footer{border-top:3px solid var(--red);padding:30px 0 46px;color:#8f897b;font-size:14px}
-  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
-  footer a{color:var(--paper);border-bottom:2px solid var(--red)}
-  .star{color:var(--red)}
-
-  @media (max-width:700px){
-    .hero-inner{grid-template-columns:1fr;padding-bottom:110px}
-    .portrait{order:-1}
-    .portrait img{width:min(300px,82%);margin-bottom:-24px}
-    .menu a:nth-child(n){transform:rotate(0);margin-left:0}
-    .menu{align-items:stretch}
-  }
-</style>
+<meta name="description" content="Android &amp; Kotlin engineer. Builder and host of live multiplayer web games — play them right here.">
+<!-- Round five: a full-screen scene deck in two skins. One shared engine (js/), each skin's look and painters in
+     skins/<name>/, which trick plays on each scene change in skins/transitions.js. How to change any of it: DESIGN.md. -->
+<script>
+/* The skin picker (DESIGN.md). Which skin: ?skin=<name> in the URL, else PIN, else the one this browser was shown
+   before, else a weighted draw. The pick is stored, set on <html data-skin> before any stylesheet loads (no flash
+   of the other skin), and only that skin's stylesheet is fetched (both skins' painters.js are loaded; each registers itself). ?skin=reset forgets the stored pick. */
+(function () {
+  var WEIGHTS = { 'brutalism': 1, 'neo-swiss': 1 }; // a first visit's odds; 0 leaves a skin out of the draw
+  var PIN = '';                                     // a skin's name here shows it to everyone (?skin= still works)
+  var KEY = 'deanthoneeking.skin';
+  var ok = function (x) { return !!x && Object.prototype.hasOwnProperty.call(WEIGHTS, x); };
+  var ls = null, q = null, s = null, k, r, t = 0;
+  try { q = new URLSearchParams(location.search).get('skin'); } catch (e) {}
+  try { ls = window.localStorage; } catch (e) {}
+  if (q === 'reset') { try { ls.removeItem(KEY); } catch (e) {} }
+  if (ok(q)) s = q;
+  else if (ok(PIN)) s = PIN;
+  else { try { s = ls.getItem(KEY); } catch (e) {} if (!ok(s)) s = null; }
+  if (!s) { for (k in WEIGHTS) t += WEIGHTS[k]; r = Math.random() * t; for (k in WEIGHTS) { s = k; if ((r -= WEIGHTS[k]) < 0) break; } }
+  if (!ok(PIN)) { try { ls.setItem(KEY, s); } catch (e) {} }
+  window.SKIN = s;
+  document.documentElement.setAttribute('data-skin', s);
+  // the HTML ships the still, scroll-snapped page (data-motion=reduce) so it reads without JavaScript; with it, the
+  // deck starts in motion unless the system asks for less (js/deck.js then keeps it true to the toggle)
+  document.documentElement.setAttribute('data-motion', matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'full');
+  document.write('<link rel="stylesheet" href="/skins/' + s + '/skin.css">');
+})();
+</script>
+<noscript><link rel="stylesheet" href="/skins/neo-swiss/skin.css"><style>[data-skin-only="brutalism"]{display:none}</style></noscript>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="vb-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur"/>
+ <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo"/>
+ <feComposite in="SourceGraphic" in2="goo" operator="atop"/></filter></svg>
 
-<header class="hero">
-  <div class="hero-inner">
-    <div class="portrait">
-      <div class="burst"></div>
-      <img src="assets/king-cutout.webp" srcset="assets/king-cutout-640.webp 640w, assets/king-cutout.webp 1254w"
-           sizes="(max-width:700px) 80vw, 420px" alt="DeAnthonee King, stylized portrait">
-      <div class="tag">THE KING</div>
-    </div>
-    <div class="hero-menu">
-      <span class="crown">♔ DEANTHONEEKING.COM</span>
-      <h1 class="rk"><span class="w"><span>D</span><span>e</span><span class="alt">A</span><span>n</span><span>t</span><span>h</span><span>o</span><span>n</span><span class="alt">e</span><span>e</span></span> <span class="w"><span class="alt red">K</span><span>i</span><span>n</span><span>g</span></span></h1>
-      <span class="role">Software Engineer · Android &amp; Kotlin</span>
-      <nav class="menu">
-        <a href="#games">Game Room</a>
-        <a href="#projects">Projects</a>
-        <a href="#how">System</a>
-        <a href="https://github.com/DeAnthonee">GitHub</a>
-      </nav>
-    </div>
-  </div>
+<div class="grain" aria-hidden="true"></div>
+<header class="bar">
+ <a class="who" href="#top" data-skin-only="brutalism"><span>DEANTHONEEKING.COM</span><span class="n mono">Nº 01 · 2026</span></a><a class="who" href="#top" data-skin-only="neo-swiss">DeAnthonee King</a>
+ <nav aria-label="Main"><a href="#games"><span class="n mono">01</span><span>Game Room</span></a><a href="#projects"><span class="n mono">02</span><span>Projects</span></a><a href="#system"><span class="n mono">03</span><span>System</span></a><a href="https://github.com/DeAnthonee" rel="noopener"><span class="n mono">04</span><span>GitHub <span aria-hidden="true">↗</span></span></a></nav>
+ <button class="mt" type="button" data-motion-toggle aria-pressed="false"><span class="mt-l">Reduce motion:</span> <b>off</b></button>
 </header>
 
-<section id="games">
-  <div class="wrap">
-    <span class="kick">Live now · no installs</span>
-    <h2 class="rk"><span class="w"><span>G</span><span>a</span><span class="alt">m</span><span>e</span></span> <span class="w"><span class="red">R</span><span>o</span><span>o</span><span class="alt">m</span></span></h2>
-    <p class="lede">Real multiplayer on servers I run. Open a link on every phone, share the
-      room code, and it's on.</p>
-    <div class="grid">
-      <a class="card g-pg" href="https://powergrid.deanthoneeking.com">
-        <span class="live">LIVE</span>
-        <h3>Power <b>Grid</b></h3>
-        <p>Auction power plants, buy fuel, light up cities. The classic economic
-           strategy game — with friends or against bots.</p>
-        <span class="meta">Strategy · 2–6 players</span>
-        <span class="enter">Enter the grid →</span>
-      </a>
-      <a class="card g-tk" href="https://tokyo.deanthoneeking.com">
-        <span class="live">LIVE</span>
-        <h3>King of <b>Tokyo</b></h3>
-        <p>Dice-chucking monster brawl. Smash, heal, and claw your way to the top
-           of the city — or hold it against everyone at once.</p>
-        <span class="meta">Dice brawler · 2–6 monsters</span>
-        <span class="enter">Take the city →</span>
-      </a>
-      <a class="card g-rr" href="https://raterobbers.deanthoneeking.com">
-        <span class="wip">IN PROGRESS</span>
-        <h3>Rate <b>Robbers</b></h3>
-        <p>Search the mansion, grab the gems, and hold the most when the clock
-           runs out. A real-time heist against your friends — still being built,
-           playable if you dare.</p>
-        <span class="meta">Real-time heist · multiplayer · work in progress</span>
-        <span class="enter">Rob the mansion →</span>
-      </a>
-      <a class="card g-ch" href="https://lair.deanthoneeking.com">
-        <span class="live">LIVE</span>
-        <h3>Chame<b>leon</b></h3>
-        <p>Everyone knows the secret word except the Chameleon. Drop a one-word
-           clue, sniff out the faker — don't let them guess the word.</p>
-        <span class="meta">Party game · 3–8 players</span>
-        <span class="enter">Enter the lair →</span>
-      </a>
-      <a class="card g-rb" href="https://risky.deanthoneeking.com">
-        <span class="live">LIVE</span>
-        <h3>Risky <b>Business</b></h3>
-        <p>Classic Risk world domination online: play friends, built-in bots, or
-           AI agents via MCP, with dice, cards and a live map.</p>
-        <span class="meta">Strategy · 2–6 players</span>
-        <span class="enter">Conquer the world →</span>
-      </a>
-      <a class="card g-bb" href="https://bigboss.deanthoneeking.com">
-        <span class="wip">IN PROGRESS</span>
-        <h3>Big <b>Boss</b></h3>
-        <p>Pick your Boss, build a dungeon of deadly Rooms, and lure Heroes in
-           with treasure. Ten souls wins. A dungeon-building card game, still being
-           polished: play friends or bots.</p>
-        <span class="meta">Dungeon card game · 2–10 players · work in progress</span>
-        <span class="enter">Build your dungeon →</span>
-      </a>
-      <a class="card g-sd" href="https://spicedial.deanthoneeking.com">
-        <span class="wip">IN PROGRESS</span>
-        <h3>Spice <b>Dial</b></h3>
-        <p>Rate yourself from mild to fire on cheeky questions, then the table
-           guesses hotter, milder or a match. One team, three burns and you're out.</p>
-        <span class="meta">Party game · 2–8 players · 17+ · work in progress</span>
-        <span class="enter">Turn up the heat →</span>
-      </a>
-      <a class="card g-ll" href="https://lateline.deanthoneeking.com">
-        <span class="wip">IN PROGRESS</span>
-        <h3>Late <b>Line</b></h3>
-        <p>A 2 a.m. call-in radio show. Callers bring their problems, you play
-           the best on-air comeback, and the Producer picks the funniest.</p>
-        <span class="meta">Party game · 3–20 players · 17+ · work in progress</span>
-        <span class="enter">Get on the air →</span>
-      </a>
-      <a class="card g-sw" href="https://saywhatnow.deanthoneeking.com">
-        <span class="wip">IN PROGRESS</span>
-        <h3>Say <b>What Now</b></h3>
-        <p>Garbled walkie-talkie messages: say the nonsense out loud, fast, until
-           it turns into a real phrase. First to hear it wins the card.</p>
-        <span class="meta">Party game · 2–10 players · all ages · work in progress</span>
-        <span class="enter">Decode the static →</span>
-      </a>
-      <a class="card g-al" href="https://alibis.deanthoneeking.com">
-        <span class="wip">IN PROGRESS</span>
-        <h3>Ali<b>bis</b></h3>
-        <p>Write three excuses before you know the charge. The Detective reads a
-           "Why…?" and picks the alibi that fits best.</p>
-        <span class="meta">Party game · 3–12 players · all ages · work in progress</span>
-        <span class="enter">Plead your case →</span>
-      </a>
-      <a class="card g-hu" href="https://hamitup.deanthoneeking.com">
-        <span class="wip">IN PROGRESS</span>
-        <h3>Ham <b>It Up</b></h3>
-        <p>A small-town talent show. Act out a scene with the silly twists your
-           friends slip you, and chase the Golden Mic.</p>
-        <span class="meta">Party game · 3–10 players · all ages · work in progress</span>
-        <span class="enter">Take the stage →</span>
-      </a>
-    </div>
+<div class="dock">
+ <p class="count mono" aria-hidden="true"><b>01</b> / <i>07</i></p>
+ <nav class="rail" aria-label="Scenes"><ol></ol></nav>
+ <div class="prog" aria-hidden="true"><i></i></div>
+</div>
+<aside aria-label="How to move"><p class="hint mono"><span class="keys" aria-hidden="true"><kbd>↓</kbd><kbd>↑</kbd></span> Scroll, swipe or use the arrow keys: each scene turns into the next</p></aside>
+<p class="slate mono" aria-hidden="true"></p>
+<p id="deck-live" class="vh" aria-live="polite"></p>
+<canvas class="fx-pp" aria-hidden="true"></canvas>
+<canvas class="fx-db" aria-hidden="true"></canvas>
+
+<main class="deck" data-view="home" id="main">
+
+<!-- 01 · the hero: depth-parallax portrait; the venom-button; it dissolves (particle-portrait) into the Game Room -->
+<section class="scene s-hero" data-hash="top" data-name="The King" aria-labelledby="hero-h">
+ <div class="hero-in">
+  <div data-skin-only="brutalism" class="trip" aria-hidden="true"><figure class="tp tp-neg" data-z="-20"><img data-copy-of="hero" alt="" width="560" height="560"><figcaption class="mono">Fig. 01a · negative</figcaption></figure><figure class="tp tp-duo" data-z="16"><img data-copy-of="hero" alt="" width="560" height="560"><figcaption class="mono">Fig. 01b · riso</figcaption></figure><i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i></div>
+  <div data-skin-only="brutalism" class="mq mq-hero" aria-hidden="true"><div class="mq-t"><span>Android ✶ Kotlin ✶ Jetpack Compose ✶ Live multiplayer ✶ Self-hosted ✶ Computer vision ✶ </span><span>Android ✶ Kotlin ✶ Jetpack Compose ✶ Live multiplayer ✶ Self-hosted ✶ Computer vision ✶ </span></div></div>
+  <div data-skin-only="neo-swiss" class="bh" aria-hidden="true"><i class="bh-c" data-z="-24"></i><i class="bh-s" data-z="18"></i><i class="bh-t" data-z="-10"></i><i class="bh-r"></i></div>
+  <div data-skin-only="neo-swiss" class="mq mq-hero" aria-hidden="true"><div class="mq-t"><span>Android — Kotlin — Jetpack Compose — Live multiplayer — Self-hosted — Computer vision — </span><span>Android — Kotlin — Jetpack Compose — Live multiplayer — Self-hosted — Computer vision — </span></div></div>
+  <div data-skin-only="neo-swiss" class="kj-hero" aria-hidden="true" data-z="-18"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect x="10" y="10" width="80" height="9"/><rect x="16" y="45" width="68" height="8.5"/><rect x="4" y="81" width="92" height="10"/><rect x="45.5" y="10" width="9" height="76"/></svg></div>
+  
+  <div class="slab" data-skin-only="brutalism" aria-hidden="true" data-z="-12"></div>
+  <div class="pp-photo" data-fx="depth"><canvas class="dp-canvas" aria-hidden="true"></canvas><img src="/assets/king-hero.webp" alt="DeAnthonee King, stylized cutout portrait: sunglasses, white tee, a peace sign" width="560" height="560"></div>
+  <h1 class="headline" id="hero-h" data-skin-only="brutalism" data-split=".l1,.l2" data-lift data-fitbox><span class="l1" data-fit="1" data-max="320" data-maxh="22">DeAnthonee</span><span class="l2" data-fit=".62" data-max="400" data-maxh="27">King<span class="dot">.</span></span></h1><h1 class="headline" id="hero-h" data-skin-only="neo-swiss" data-split=".l1,.l2" data-lift data-fitbox><span class="l1">DeAnthonee</span><span class="l2">King<span class="dot">.</span></span></h1>
+  <div class="info">
+   <p class="no mono" data-scramble data-stage style="--d:0"><span>Nº 01</span><span>Index 2026</span></p>
+   <p class="bio" data-stage style="--d:1">Android &amp; Kotlin engineer. Builder and host of live multiplayer web games — play them right here.</p>
+   <div class="vb-zone" data-fx="venom" data-stage style="--d:2">
+    <div class="vb-goo"><span class="vb-blob" style="--s:34px"></span><span class="vb-blob" style="--s:30px"></span><span class="vb-blob" style="--s:26px"></span><span class="vb-blob" style="--s:22px"></span><span class="vb-blob" style="--s:18px"></span>
+     <a class="vb-btn" href="#games">Enter the Game Room <span aria-hidden="true">↓</span></a></div>
+   </div>
   </div>
+  <p class="figcap mono" aria-hidden="true"><span class="dot-r"></span>Fig. 01 — the cutout, on a depth map. Move the pointer.</p>
+ </div>
 </section>
 
-<section id="projects" class="slab">
-  <div class="wrap">
-    <span class="kick">Engineering</span>
-    <h2 class="rk"><span>P</span><span>r</span><span class="alt">o</span><span>j</span><span>e</span><span>c</span><span class="alt">t</span><span>s</span></h2>
-    <p class="lede">Mobile work with an eye for the moments users actually feel.</p>
-    <div class="grid">
-      <a class="card" href="/projects/inplay/">
-        <h3>In<b>Play</b></h3>
-        <p>Real-time sports engagement for Android. Live updates during games, with
-           verified App Links making the jump from web to app feel instant.</p>
-        <div class="chips"><span class="chip">Kotlin</span><span class="chip">Jetpack Compose</span><span class="chip">Firebase</span><span class="chip">Deep Links</span></div>
-      </a>
-      <a class="card" href="/projects/bowling/">
-        <h3>Bowling <b>Stats</b></h3>
-        <p>Computer vision for the lanes: ball trajectory and speed tracking, pinfall
-           detection, and performance history that shows bowlers how to improve.</p>
-        <div class="chips"><span class="chip">Computer Vision</span><span class="chip">Ball Tracking</span><span class="chip">Analytics</span></div>
-      </a>
-      <div class="card">
-        <h3>Kingdom <b>Board</b></h3>
-        <p>A private family quest board run by an always-on AI steward. Members just
-           send an email — goals become quest cards with XP, levels and daily
-           check-ins, kept honest by 2,000+ tests and a self-healing deploy pipeline.</p>
-        <div class="chips"><span class="chip">AI Agents</span><span class="chip">Python</span><span class="chip">Email Pipeline</span><span class="chip">Invite-only</span></div>
-      </div>
-      <div class="card">
-        <h3>The <b>Scribe</b></h3>
-        <p>Drop a voice note, get back clean written notes in your inbox: Whisper
-           transcription and AI note-writing on home hardware, with a private replay
-           link — the audio never leaves the house.</p>
-        <div class="chips"><span class="chip">Whisper</span><span class="chip">Voice → Notes</span><span class="chip">Privacy-first</span><span class="chip">Invite-only</span></div>
-      </div>
-    </div>
+<!-- 02 · the Game Room: accordion of the live games; it blows apart (exploded-view) into the spiral -->
+<section class="scene s-games" data-hash="games" data-name="Game Room" aria-labelledby="games-h">
+ <div class="g-head">
+  <div data-skin-only="neo-swiss" class="g-mark" data-pp-target aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect x="10" y="10" width="80" height="9"/><rect x="16" y="45" width="68" height="8.5"/><rect x="4" y="81" width="92" height="10"/><rect x="45.5" y="10" width="9" height="76"/></svg></div>
+  <div class="g-copy"><span class="stamp st-games" data-skin-only="brutalism" aria-hidden="true">Live now</span><span class="stamp st-games" data-skin-only="neo-swiss" aria-hidden="true">Live</span>
+   <span class="lab mono" data-scramble data-stage style="--d:0"><b>02</b> Live now · no installs</span>
+   <h2 id="games-h" data-skin-only="brutalism" data-pp-target data-fitbox><span class="ln" data-fit=".47" data-max="190" data-maxh="16">Game</span> <span class="ln" data-fit-same=".ln">Room</span></h2><h2 id="games-h" data-skin-only="neo-swiss"><span class="ln">Game</span> <span class="ln">Room<span class="dot">.</span></span></h2>
+   <p data-stage style="--d:1">Real multiplayer on servers I run. Open a link on every phone, share the room code, and it's on.</p>
   </div>
+ </div>
+ <div class="mq mq-games" aria-hidden="true"><div class="mq-t"><span>Live now ✶ 4 games ✶ no installs ✶ share the room code ✶ every phone is a controller ✶ </span><span>Live now ✶ 4 games ✶ no installs ✶ share the room code ✶ every phone is a controller ✶ </span></div></div>
+ <nav class="ac-row" aria-label="Live games" data-tilt=".ac-panel">
+<a class="ac-panel" href="https://powergrid.deanthoneeking.com" rel="noopener" style="--acc:#ffd400;--ox:12vw;--oy:-30vh;--or:-8deg;--d:0" data-stage><span class="ac-top mono"><span class="ac-n">01</span><span class="st live"><i aria-hidden="true"></i>Live</span></span><span class="ac-name" aria-hidden="true">Power Grid</span><span class="ac-body"><span class="ac-title">Power Grid</span><span class="ac-desc">Auction power plants, buy fuel, light up cities. The classic economic strategy game — with friends or against bots.</span><span class="ac-meta mono">Strategy · 2–6 players</span><span class="ac-go">Enter the grid <span aria-hidden="true">→</span></span></span><span class="ac-art" aria-hidden="true"></span></a>
+<a class="ac-panel" href="https://tokyo.deanthoneeking.com" rel="noopener" style="--acc:#2fd6d0;--ox:-22vw;--oy:-38vh;--or:12deg;--d:1" data-stage><span class="ac-top mono"><span class="ac-n">02</span><span class="st live"><i aria-hidden="true"></i>Live</span></span><span class="ac-name" aria-hidden="true">King of Tokyo</span><span class="ac-body"><span class="ac-title">King of Tokyo</span><span class="ac-desc">Dice-chucking monster brawl. Smash, heal, and claw your way to the top of the city — or hold it against everyone at once.</span><span class="ac-meta mono">Dice brawler · 2–6 monsters</span><span class="ac-go">Take the city <span aria-hidden="true">→</span></span></span><span class="ac-art" aria-hidden="true"></span></a>
+<a class="ac-panel" href="https://lair.deanthoneeking.com" rel="noopener" style="--acc:#b36bff;--ox:30vw;--oy:-46vh;--or:-16deg;--d:2" data-stage><span class="ac-top mono"><span class="ac-n">03</span><span class="st live"><i aria-hidden="true"></i>Live</span></span><span class="ac-name" aria-hidden="true">Chameleon</span><span class="ac-body"><span class="ac-title">Chameleon</span><span class="ac-desc">Everyone knows the secret word except the Chameleon. Drop a one-word clue, sniff out the faker — don&#x27;t let them guess the word.</span><span class="ac-meta mono">Party game · 3–8 players</span><span class="ac-go">Enter the lair <span aria-hidden="true">→</span></span></span><span class="ac-art" aria-hidden="true"></span></a>
+<a class="ac-panel" href="https://risky.deanthoneeking.com" rel="noopener" style="--acc:#ff8c3b;--ox:-34vw;--oy:-26vh;--or:18deg;--d:3" data-stage><span class="ac-top mono"><span class="ac-n">04</span><span class="st live"><i aria-hidden="true"></i>Live</span></span><span class="ac-name" aria-hidden="true">Risky Business</span><span class="ac-body"><span class="ac-title">Risky Business</span><span class="ac-desc">Classic Risk world domination online: play friends, built-in bots, or AI agents via MCP, with dice, cards and a live map.</span><span class="ac-meta mono">Strategy · 2–6 players</span><span class="ac-go">Conquer the world <span aria-hidden="true">→</span></span></span><span class="ac-art" aria-hidden="true"></span></a>
+<a class="ac-panel ac-work" href="#workshop" style="--acc:var(--acc-2);--ox:20vw;--oy:-52vh;--or:-22deg;--d:4" data-stage><span class="ac-top mono"><span class="ac-n">+7</span><span class="st"><i aria-hidden="true"></i>In progress</span></span><span class="ac-name" aria-hidden="true">Workshop</span><span class="ac-body"><span class="ac-title">The Workshop</span><span class="ac-desc">Seven more games on the bench — still being built, playable if you dare.</span><span class="ac-meta mono">7 games · work in progress</span><span class="ac-go">See the workshop <span aria-hidden="true">↓</span></span></span><span class="ac-art" aria-hidden="true"></span></a>
+ </nav>
 </section>
 
-<section id="how">
-  <div class="wrap">
-    <span class="kick">Under the hood</span>
-    <h2 class="rk"><span class="w"><span>T</span><span>h</span><span class="alt">e</span></span> <span class="w"><span class="red">S</span><span>y</span><span>s</span><span>t</span><span class="alt">e</span><span>m</span></span></h2>
-    <p class="lede">The game room isn't an embed or a demo reel — it's a small production fleet,
-      and this site is its front door.</p>
-    <div class="how">
-      <div><strong>Self-hosted fleet</strong><p>Every game runs as its own service on always-on
-        hardware I operate, each on its own subdomain.</p></div>
-      <div><strong>Zero exposure</strong><p>Nothing listens on the open internet — traffic
-        arrives through a secure Cloudflare tunnel.</p></div>
-      <div><strong>Continuous deploys</strong><p>A push to a game's repo is rebuilt, test-gated,
-        and live within minutes. Failed tests never ship.</p></div>
-      <div><strong>Graceful updates</strong><p>Servers drain cleanly — some snapshot live matches,
-        so a mid-game deploy means players keep their seats.</p></div>
-    </div>
+<!-- 03 · the Workshop: spiral-gallery, big, spun up out of the accordion's pieces -->
+<section class="scene s-work" data-hash="workshop" data-name="Workshop" aria-labelledby="work-h">
+ <div class="sg" data-fx="spiral">
+  <div class="synth" aria-hidden="true"><div class="synth-sun"></div><div class="synth-floor"><i></i></div></div>
+  <div class="sg-scene"><div class="sg-world" data-z="10"><div class="sg-helix">
+<a class="sg-card" href="https://raterobbers.deanthoneeking.com" rel="noopener" style="--i:0;--acc:#3ecf7a;--on:#111110" data-ox="-30" data-oy="40" data-or="-14" data-desc="Search the mansion, grab the gems, and hold the most when the clock runs out. A real-time heist against your friends — still being built, playable if you dare."><span class="sg-face"><span class="sg-no mono" aria-hidden="true">05</span><span class="sg-name">Rate Robbers</span><span class="vh">, in progress. Search the mansion, grab the gems, and hold the most when the clock runs out. A real-time heist against your friends — still being built, playable if you dare.</span><span class="sg-meta mono">Real-time heist</span><span class="sg-go">Rob the mansion →</span></span></a>
+<a class="sg-card" href="https://bigboss.deanthoneeking.com" rel="noopener" style="--i:1;--acc:#ff4fb0;--on:#111110" data-ox="24" data-oy="34" data-or="12" data-desc="Pick your Boss, build a dungeon of deadly Rooms, and lure Heroes in with treasure. Ten souls wins. A dungeon-building card game, still being polished: play friends or bots."><span class="sg-face"><span class="sg-no mono" aria-hidden="true">06</span><span class="sg-name">Big Boss</span><span class="vh">, in progress. Pick your Boss, build a dungeon of deadly Rooms, and lure Heroes in with treasure. Ten souls wins. A dungeon-building card game, still being polished: play friends or bots.</span><span class="sg-meta mono">Dungeon card game</span><span class="sg-go">Build your dungeon →</span></span></a>
+<a class="sg-card" href="https://spicedial.deanthoneeking.com" rel="noopener" style="--i:2;--acc:#e63b2e;--on:#000000" data-ox="-12" data-oy="46" data-or="9" data-desc="Rate yourself from mild to fire on cheeky questions, then the table guesses hotter, milder or a match. One team, three burns and you're out."><span class="sg-face"><span class="sg-no mono" aria-hidden="true">07</span><span class="sg-name">Spice Dial</span><span class="vh">, in progress. Rate yourself from mild to fire on cheeky questions, then the table guesses hotter, milder or a match. One team, three burns and you&#x27;re out.</span><span class="sg-meta mono">Party game</span><span class="sg-go">Turn up the heat →</span></span></a>
+<a class="sg-card" href="https://lateline.deanthoneeking.com" rel="noopener" style="--i:3;--acc:#ffb547;--on:#111110" data-ox="36" data-oy="30" data-or="-20" data-desc="A 2 a.m. call-in radio show. Callers bring their problems, you play the best on-air comeback, and the Producer picks the funniest."><span class="sg-face"><span class="sg-no mono" aria-hidden="true">08</span><span class="sg-name">Late Line</span><span class="vh">, in progress. A 2 a.m. call-in radio show. Callers bring their problems, you play the best on-air comeback, and the Producer picks the funniest.</span><span class="sg-meta mono">Party game</span><span class="sg-go">Get on the air →</span></span></a>
+<a class="sg-card" href="https://saywhatnow.deanthoneeking.com" rel="noopener" style="--i:4;--acc:#1fb5a8;--on:#111110" data-ox="-38" data-oy="22" data-or="16" data-desc="Garbled walkie-talkie messages: say the nonsense out loud, fast, until it turns into a real phrase. First to hear it wins the card."><span class="sg-face"><span class="sg-no mono" aria-hidden="true">09</span><span class="sg-name">Say What Now</span><span class="vh">, in progress. Garbled walkie-talkie messages: say the nonsense out loud, fast, until it turns into a real phrase. First to hear it wins the card.</span><span class="sg-meta mono">Party game</span><span class="sg-go">Decode the static →</span></span></a>
+<a class="sg-card" href="https://alibis.deanthoneeking.com" rel="noopener" style="--i:5;--acc:#3a5a9b;--on:#ffffff" data-ox="10" data-oy="48" data-or="-6" data-desc="Write three excuses before you know the charge. The Detective reads a “Why…?” and picks the alibi that fits best."><span class="sg-face"><span class="sg-no mono" aria-hidden="true">10</span><span class="sg-name">Alibis</span><span class="vh">, in progress. Write three excuses before you know the charge. The Detective reads a “Why…?” and picks the alibi that fits best.</span><span class="sg-meta mono">Party game</span><span class="sg-go">Plead your case →</span></span></a>
+<a class="sg-card" href="https://hamitup.deanthoneeking.com" rel="noopener" style="--i:6;--acc:#b3122e;--on:#ffffff" data-ox="-24" data-oy="36" data-or="22" data-desc="A small-town talent show. Act out a scene with the silly twists your friends slip you, and chase the Golden Mic."><span class="sg-face"><span class="sg-no mono" aria-hidden="true">11</span><span class="sg-name">Ham It Up</span><span class="vh">, in progress. A small-town talent show. Act out a scene with the silly twists your friends slip you, and chase the Golden Mic.</span><span class="sg-meta mono">Party game</span><span class="sg-go">Take the stage →</span></span></a>
+  </div></div></div>
+  <div class="sg-title">
+   <span class="lab mono" data-scramble data-stage style="--d:0"><b>03</b> In progress · playable if you dare</span>
+   <span class="stamp st-work" data-skin-only="brutalism" aria-hidden="true">Unfinished</span><span class="stamp st-work" data-skin-only="neo-swiss" aria-hidden="true">In progress</span><h2 class="sg-head" id="work-h" data-glitch>The Workshop<span class="dot">.</span></h2>
+   <p class="sg-sub mono" data-stage style="--d:1">7 games on the bench</p>
   </div>
+  <div class="sg-detail" aria-hidden="true"><span class="d-no mono"></span><b class="d-name"></b><span class="d-meta mono"></span><p class="d-desc"></p><span class="d-go mono">Click to open · Tab moves card to card</span></div>
+  <button class="sg-pause" type="button" aria-pressed="false"><span class="sg-pause-icon" aria-hidden="true"></span><span class="sg-pause-label">Pause the orbit</span></button>
+  <p class="sg-hint mono" aria-hidden="true">Drag to turn it · point at a card to open it</p>
+ </div>
 </section>
 
-<footer>
-  <div class="wrap">
-    <span><span class="star">★</span> © 2026 DeAnthonee King</span>
-    <span><a href="https://github.com/DeAnthonee">github.com/DeAnthonee</a></span>
-  </div>
-</footer>
+<!-- 04 · Projects, burnt in from light (dither-burst); the reel melts poster to poster (liquid), a tile grows into its page -->
+<section class="scene s-proj" data-hash="projects" data-name="Projects" data-steps="4" aria-labelledby="proj-h">
+ <div class="reel" data-fx="liquid">
+  <header class="reel-head"><span class="lab mono" data-scramble data-stage style="--d:0"><b>04</b> Engineering · scroll the reel</span><span class="stamp st-proj" data-skin-only="brutalism" aria-hidden="true">Case files</span><span class="stamp st-proj" data-skin-only="neo-swiss" aria-hidden="true">Engineering</span><h2 id="proj-h" data-glitch>Projects<span class="dot">.</span></h2><p class="lq-count mono" aria-hidden="true"><b>01</b> / 04</p></header>
+  <div class="reel-stage" data-z="-10"><canvas class="lq-canvas" aria-hidden="true"></canvas><span class="riso" aria-hidden="true"></span><img class="lq-still" alt="" width="1200" height="900"></div>
+  <ol class="reel-tiles" aria-label="Projects" data-tilt=".tile">
+<li data-tile="inplay"><a class="tile" href="#/projects/inplay"><img class="thumb" data-poster="inplay" alt="" width="1200" height="900"><span class="tno mono">P01</span><span class="tname">InPlay</span><span class="tdesc">Real-time sports engagement for Android. Live updates during games, with verified App Links making the jump from web to app feel instant.</span><span class="tstack mono">Kotlin · Jetpack Compose · Firebase · Deep Links</span><span class="tgo">Read the case <span aria-hidden="true">→</span></span></a></li>
+<li data-tile="bowling"><a class="tile" href="#/projects/bowling"><img class="thumb" data-poster="bowling" alt="" width="1200" height="900"><span class="tno mono">P02</span><span class="tname">Bowling Stats</span><span class="tdesc">Computer vision for the lanes: ball trajectory and speed tracking, pinfall detection, and performance history that shows bowlers how to improve.</span><span class="tstack mono">Computer Vision · Ball Tracking · Analytics</span><span class="tgo">Read the case <span aria-hidden="true">→</span></span></a></li>
+<li data-tile="kingdom"><div class="tile" tabindex="0"><img class="thumb" data-poster="kingdom" alt="" width="1200" height="900"><span class="tno mono">P03</span><span class="tname">Kingdom Board</span><span class="tdesc">A private family quest board run by an always-on AI steward. Members just send an email — goals become quest cards with XP, levels and daily check-ins, kept honest by 2,000+ tests and a self-healing deploy pipeline.</span><span class="tstack mono">AI Agents · Python · Email Pipeline</span><span class="tgo mono">INVITE-ONLY</span></div></li>
+<li data-tile="scribe"><div class="tile" tabindex="0"><img class="thumb" data-poster="scribe" alt="" width="1200" height="900"><span class="tno mono">P04</span><span class="tname">The Scribe</span><span class="tdesc">Drop a voice note, get back clean written notes in your inbox: Whisper transcription and AI note-writing on home hardware, with a private replay link — the audio never leaves the house.</span><span class="tstack mono">Whisper · Voice → Notes · Privacy-first</span><span class="tgo mono">INVITE-ONLY</span></div></li>
+  </ol>
+ </div>
+</section>
 
+<!-- 05 · the System: the ascii tunnel, full screen; the camera dives in from the reel and flies down it -->
+<section class="scene s-sys" data-hash="system" data-name="System" aria-labelledby="how-h">
+ <div class="as" data-fx="ascii"><pre aria-hidden="true"></pre></div>
+ <div class="scan" aria-hidden="true"></div>
+ <div class="mq mq-sys" aria-hidden="true"><div class="mq-t"><span>git push → build → test ✓ → drain → swap → live ✶ cloudflare tunnel ✶ 0 open ports ✶ 11 services ✶ </span><span>git push → build → test ✓ → drain → swap → live ✶ cloudflare tunnel ✶ 0 open ports ✶ 11 services ✶ </span></div></div>
+ <div class="sys-copy" data-stage style="--d:0">
+  <span class="lab mono" data-scramble><b>05</b> Under the hood</span>
+  <h2 id="how-h" data-glitch>The System<span class="dot">.</span></h2>
+  <p>The game room isn't an embed or a demo reel — it's a small production fleet, and this site is its front door.</p>
+ </div>
+ <ol class="cells">
+  <li data-stage style="--d:1"><span class="big mono" aria-hidden="true">01</span><span class="stat mono"><b data-count="11">11</b> services</span><strong>Self-hosted fleet</strong><p>Every game runs as its own service on always-on hardware I operate, each on its own subdomain.</p></li>
+  <li data-stage style="--d:2"><span class="big mono" aria-hidden="true">02</span><span class="stat mono"><b data-count="0" data-from="65535" data-dur="1400">0</b> open ports</span><strong>Zero exposure</strong><p>Nothing listens on the open internet — traffic arrives through a secure Cloudflare tunnel.</p></li>
+  <li data-stage style="--d:3"><span class="big mono" aria-hidden="true">03</span><span class="stat mono"><b data-count="100" data-suffix="%">100%</b> test-gated</span><strong>Continuous deploys</strong><p>A push to a game&#x27;s repo is rebuilt, test-gated, and live within minutes. Failed tests never ship.</p></li>
+  <li data-stage style="--d:4"><span class="big mono" aria-hidden="true">04</span><span class="stat mono"><b data-count="4">4</b> games live</span><strong>Graceful updates</strong><p>Servers drain cleanly — some snapshot live matches, so a mid-game deploy means players keep their seats.</p></li>
+ </ol>
+ <button class="as-pause" type="button" aria-pressed="false"><span aria-hidden="true">❚❚</span> <span class="as-pause-label">Pause the tunnel</span></button>
+</section>
+
+<!-- 06 · Contact: out of the light at the end of the tunnel; the venom-button -->
+<section class="scene s-contact" data-hash="contact" data-name="Your move" aria-labelledby="ct-h">
+ <div class="mq-wall" aria-hidden="true"><div class="mq mq-a" aria-hidden="true"><div class="mq-t"><span>Play a game now ✶ Play a game now ✶ </span><span>Play a game now ✶ Play a game now ✶ </span></div></div><div class="mq mq-b" aria-hidden="true" data-dir="rev"><div class="mq-t"><span>No installs ✶ Every phone ✶ One room code ✶ </span><span>No installs ✶ Every phone ✶ One room code ✶ </span></div></div><div class="mq mq-c" aria-hidden="true"><div class="mq-t"><span>Play a game now ✶ Play a game now ✶ </span><span>Play a game now ✶ Play a game now ✶ </span></div></div></div>
+ <div class="ct-in">
+  <span class="lab mono" data-scramble data-stage style="--d:0"><b>06</b> Your move</span>
+  <h2 class="ct-title" id="ct-h" data-split=".ln" data-lift data-glitch><span class="ln">Play a</span> <span class="ln">game now<span class="dot">.</span></span></h2>
+  <p data-stage style="--d:1">Four games are live right now. Open one on every phone, share the room code, and everyone's in — no installs.</p>
+  <div class="vb-zone" data-fx="venom" data-stage style="--d:2">
+   <div class="vb-goo"><span class="vb-blob" style="--s:34px"></span><span class="vb-blob" style="--s:30px"></span><span class="vb-blob" style="--s:26px"></span><span class="vb-blob" style="--s:22px"></span><span class="vb-blob" style="--s:18px"></span>
+    <a class="vb-btn" href="#games">Pick a game <span aria-hidden="true">→</span></a></div>
+  </div>
+  <p class="ct-links" data-stage style="--d:3"><a href="https://github.com/DeAnthonee" rel="noopener" data-scramble-hover>github.com/DeAnthonee <span aria-hidden="true">↗</span></a></p>
+ </div>
+</section>
+
+<!-- 07 · the end: the words come apart and the name reassembles from particles -->
+<section class="scene s-end" data-hash="end" data-name="The End" aria-labelledby="end-h">
+ <div class="end-in">
+  <span class="stamp st-end" data-skin-only="brutalism" aria-hidden="true">Fin.</span><span class="stamp st-end" data-skin-only="neo-swiss" aria-hidden="true">2026</span>
+  <h2 class="end-name" id="end-h" data-skin-only="brutalism" data-fitbox><span class="ln" data-fit="1" data-max="260" data-maxh="20">DeAnthonee</span> <span class="ln" data-fit-same=".ln">King</span></h2><h2 class="end-name" id="end-h" data-skin-only="neo-swiss"><span class="ln">DeAnthonee</span> <span class="ln">King<span class="dot">.</span></span></h2>
+  <div class="mq mq-end" aria-hidden="true"><div class="mq-t"><span>Thanks for playing ✶ DeAnthonee King ✶ Android & Kotlin ✶ </span><span>Thanks for playing ✶ DeAnthonee King ✶ Android & Kotlin ✶ </span></div></div>
+  <p class="end-role mono" data-scramble data-stage style="--d:1">Software Engineer · Android &amp; Kotlin</p>
+  <p class="end-foot" data-stage style="--d:2"><span>© 2026 DeAnthonee King</span><a href="https://github.com/DeAnthonee" rel="noopener">github.com/DeAnthonee</a><button class="again" type="button" data-goto="0">Run it again <span aria-hidden="true">↑</span></button></p>
+ </div>
+</section>
+</main>
+
+<!-- InPlay: cover, anatomy (exploded-view), story -->
+<main class="deck" data-view="p-inplay" data-title="InPlay — DeAnthonee King" hidden>
+ <h1 class="vh" id="h-inplay" tabindex="-1">InPlay: a case study</h1>
+ <div class="pstage" aria-hidden="true"><div class="ev-art" data-z="12"><div class="ev-stack"><div class="ev-part ev-base" style="--z:-420"><span class="lno mono">The stack</span><span class="lt">Kotlin / Jetpack Compose / Firebase / Deep Links</span></div><div class="ev-part ev-l" style="--z:-60;--k:0"><span class="lno mono">01 — feature</span><span class="lt">Live gameplay</span></div><div class="ev-part ev-l" style="--z:-180;--k:1"><span class="lno mono">02 — feature</span><span class="lt">Verified App Links</span></div><div class="ev-part ev-l" style="--z:-300;--k:2"><span class="lno mono">03 — feature</span><span class="lt">Modern Android stack</span></div><img class="ev-part ev-poster" style="--z:120" data-poster="inplay" alt="" width="1200" height="900"></div></div></div>
+ <section class="scene s-cover" data-hash="/projects/inplay" data-name="InPlay" aria-labelledby="t-inplay">
+  <div class="pc-copy">
+   <a class="back" href="#projects"><span aria-hidden="true">←</span> Back to the kingdom</a>
+   <span class="pn mono" data-scramble data-stage style="--d:0"><b>P01</b> / 04 — Engineering</span>
+   <h2 class="pt" id="t-inplay">InPlay<span class="dot">.</span></h2>
+   <span class="tag" data-stage style="--d:1">Real-time Sports Engagement</span>
+   <p class="ev-hint mono" data-stage style="--d:2">Next: the poster comes apart <span aria-hidden="true">↓</span></p>
+  </div>
+ </section>
+ <section class="scene s-anat" data-hash="/projects/inplay/anatomy" data-name="Anatomy" aria-labelledby="a-inplay">
+  <div class="pc-copy">
+   <span class="pn mono" data-scramble data-stage style="--d:0"><b>P01</b> InPlay · the layers</span>
+   <h2 id="a-inplay" data-stage style="--d:1">Three layers<span class="dot">.</span></h2>
+   <ol class="ev-labels"><li data-stage style="--d:2"><b class="mono">01</b> <strong>Live gameplay</strong> <span>Real-time updates and in-game interaction while the action unfolds.</span></li><li data-stage style="--d:3"><b class="mono">02</b> <strong>Verified App Links</strong> <span>Android deep links done right: secure, immediate navigation straight into the app.</span></li><li data-stage style="--d:4"><b class="mono">03</b> <strong>Modern Android stack</strong> <span>Built with Kotlin, Jetpack Compose, and Firebase.</span></li></ol>
+  </div>
+ </section>
+ <section class="scene s-story" data-hash="/projects/inplay/story" data-name="Story" aria-labelledby="s-inplay">
+  <div class="st-in">
+   <span class="pn mono" data-scramble data-stage style="--d:0"><b>P01</b> InPlay · the story</span>
+   <h2 id="s-inplay" class="vh">The story</h2>
+   <p class="lead" data-stage style="--d:1">An Android app for engaging with sports as they happen — live updates and interaction during games, with deep linking that makes moving between web and app feel like one seamless surface.</p>
+   <aside class="stack mono" data-stage style="--d:2"><b>Stack</b><span>Kotlin</span><span>Jetpack Compose</span><span>Firebase</span><span>Deep Links</span></aside>
+   <div class="nextp" data-stage style="--d:3"><span class="mono">Next project</span><a class="nx" data-scramble-hover href="#/projects/bowling">Bowling Stats <span aria-hidden="true">→</span></a><a class="back" href="#projects"><span aria-hidden="true">←</span> Back to the kingdom</a></div>
+  </div>
+ </section>
+</main>
+
+<!-- Bowling Stats: cover, anatomy (exploded-view), raw then read (before-after), story -->
+<main class="deck" data-view="p-bowling" data-title="Bowling Stats — DeAnthonee King" hidden>
+ <h1 class="vh" id="h-bowling" tabindex="-1">Bowling Stats: a case study</h1>
+ <div class="pstage" aria-hidden="true"><div class="ev-art" data-z="12"><div class="ev-stack"><div class="ev-part ev-base" style="--z:-420"><span class="lno mono">The stack</span><span class="lt">Computer Vision / Ball Tracking / Analytics</span></div><div class="ev-part ev-l" style="--z:-60;--k:0"><span class="lno mono">01 — feature</span><span class="lt">Ball tracking</span></div><div class="ev-part ev-l" style="--z:-180;--k:1"><span class="lno mono">02 — feature</span><span class="lt">Pinfall detection</span></div><div class="ev-part ev-l" style="--z:-300;--k:2"><span class="lno mono">03 — feature</span><span class="lt">Performance history</span></div><img class="ev-part ev-poster" style="--z:120" data-poster="bowling" alt="" width="1200" height="900"></div></div></div>
+ <section class="scene s-cover" data-hash="/projects/bowling" data-name="Bowling Stats" aria-labelledby="t-bowling">
+  <div class="pc-copy">
+   <a class="back" href="#projects"><span aria-hidden="true">←</span> Back to the kingdom</a>
+   <span class="pn mono" data-scramble data-stage style="--d:0"><b>P02</b> / 04 — Engineering</span>
+   <h2 class="pt" id="t-bowling">Bowling <br>Stats<span class="dot">.</span></h2>
+   <span class="tag" data-stage style="--d:1">Vision-Based Analytics</span>
+   <p class="ev-hint mono" data-stage style="--d:2">Next: the poster comes apart <span aria-hidden="true">↓</span></p>
+  </div>
+ </section>
+ <section class="scene s-anat" data-hash="/projects/bowling/anatomy" data-name="Anatomy" aria-labelledby="a-bowling">
+  <div class="pc-copy">
+   <span class="pn mono" data-scramble data-stage style="--d:0"><b>P02</b> Bowling Stats · the layers</span>
+   <h2 id="a-bowling" data-stage style="--d:1">Three layers<span class="dot">.</span></h2>
+   <ol class="ev-labels"><li data-stage style="--d:2"><b class="mono">01</b> <strong>Ball tracking</strong> <span>Automatic trajectory and speed tracking for every throw.</span></li><li data-stage style="--d:3"><b class="mono">02</b> <strong>Pinfall detection</strong> <span>Analyzes pin action and leave patterns frame by frame.</span></li><li data-stage style="--d:4"><b class="mono">03</b> <strong>Performance history</strong> <span>Averages and improvement curves that accumulate over time.</span></li></ol>
+  </div>
+ </section>
+ <section class="scene s-ba" data-hash="/projects/bowling/raw" data-name="Raw, then read" aria-labelledby="ba-h">
+  <div class="ba" data-fx="before-after">
+   <div class="ba-head"><span class="lab mono" data-scramble data-stage style="--d:0"><b>Fig. 2</b> The same frame, twice</span><h2 id="ba-h" data-stage style="--d:1">Raw, then read<span class="dot">.</span></h2><p data-stage style="--d:2">Drag the divider: the left is what the camera sees, the right is what the model reads off it.</p></div>
+   <div class="ba-stage" data-stage style="--d:1"><canvas class="ba-raw" data-lane="raw" role="img" aria-label="A bowling lane as the camera sees it, the ball mid-hook"></canvas><canvas class="ba-trk" data-lane="tracked" role="img" aria-label="The same frame with the vision layer: the ball path, 17.8 mph, entry angle 17.5 degrees, pocket 1-3"></canvas><div class="ba-line" aria-hidden="true"></div><div class="ba-knob" aria-hidden="true">↔</div><input class="ba-range" type="range" min="0" max="100" value="46" aria-label="Divider between the raw and the tracked frame"><span class="ba-tag l mono" aria-hidden="true">Raw</span><span class="ba-tag r mono" aria-hidden="true">Tracked</span></div>
+  </div>
+ </section>
+ <section class="scene s-story" data-hash="/projects/bowling/story" data-name="Story" aria-labelledby="s-bowling">
+  <div class="st-in">
+   <span class="pn mono" data-scramble data-stage style="--d:0"><b>P02</b> Bowling Stats · the story</span>
+   <h2 id="s-bowling" class="vh">The story</h2>
+   <p class="lead" data-stage style="--d:1">Computer vision for the lanes: track bowling mechanics automatically and turn them into statistics that show players exactly how to improve.</p>
+   <aside class="stack mono" data-stage style="--d:2"><b>Stack</b><span>Computer Vision</span><span>Ball Tracking</span><span>Analytics</span></aside>
+   <div class="nextp" data-stage style="--d:3"><span class="mono">Next project</span><a class="nx" data-scramble-hover href="#/projects/inplay">InPlay <span aria-hidden="true">→</span></a><a class="back" href="#projects"><span aria-hidden="true">←</span> Back to the kingdom</a></div>
+  </div>
+ </section>
+</main>
+
+<script src="/js/site.js"></script>
+<script src="/js/motifs.js"></script>
+<script src="/skins/brutalism/painters.js"></script>
+<script src="/skins/neo-swiss/painters.js"></script>
+<script src="/skins/transitions.js"></script>
+<script src="/js/skin.js"></script>
+<script src="/js/deck.js"></script>
+<script src="/js/v5.js"></script>
 </body>
 </html>
