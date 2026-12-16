@@ -1069,6 +1069,8 @@ addEventListener('motionchange', () => {
 for (const [, d] of decks) for (const s of d.scenes) { nearIO.observe(s); midIO.observe(s); }
 
 fontsReady.then(() => { fitAll(); deck && deck.render(); });
+// fonts.ready can settle before a skin's faces are even asked for (they load on first use), so refit when they land
+document.fonts.addEventListener('loadingdone', debounce(() => { fitAll(); deck && deck.render(); }, 50));
 new ResizeObserver(debounce(() => { fitAll(); deck && deck.render(); }, 80)).observe(document.body);
 const first = parse(location.hash);
 show(first.d, first.stop);
