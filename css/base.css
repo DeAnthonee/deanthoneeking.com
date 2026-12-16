@@ -1,0 +1,334 @@
+/* ===== base.css: the deck's structure, shared by both skins. A skin sets the tokens and the look. =====
+   Each scene gets --in (0 to 1 as it arrives) and --out (0 to 1 as it leaves) from the engine; everything
+   below that moves is a function of those two numbers, so a wheel or a swipe scrubs it frame by frame. */
+@property --e{syntax:'<number>';inherits:true;initial-value:0}
+@view-transition{navigation:auto}
+*{box-sizing:border-box;margin:0;padding:0}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{min-height:100%;background:var(--bg);color:var(--fg);font:500 var(--step-0)/1.5 var(--font-body);word-spacing:.04em}
+html[data-motion=full],html[data-motion=full] body{height:100%;overflow:hidden;overscroll-behavior:none}
+html[data-motion=full] body{touch-action:pinch-zoom}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.mono{font-family:var(--font-mono);font-weight:400;word-spacing:normal}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dot{color:var(--acc)}
+svg{display:block;width:100%;height:auto;fill:currentColor}
+h1:focus,h1:focus-visible{outline:none}
+.scene:focus,.scene:focus-visible{outline:none}
+kbd{font:inherit}
+
+/* ---------- the chrome: the bar on top, the dock below (counter, rail with names, progress) ---------- */
+.bar{position:fixed;inset:0 0 auto 0;z-index:60;height:var(--bar-h);display:flex;align-items:center;gap:var(--g);padding:0 var(--m)}
+.bar .who{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none}
+.bar nav{display:flex;gap:clamp(12px,2vw,28px);margin-left:auto}
+.bar nav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none}
+.mt{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;background:none;cursor:pointer;font:400 12px/1 var(--font-mono);white-space:nowrap}
+.mt b{font-weight:700}
+.dock{position:fixed;inset:auto 0 0 0;z-index:60;height:var(--dock-h);display:flex;align-items:center;gap:clamp(10px,2vw,24px);padding:0 var(--m)}
+.count{font-size:13px;white-space:nowrap;min-width:6.5ch}
+.count i{font-style:normal}
+.rail{flex:1;min-width:0}
+.rail ol{list-style:none;display:flex;gap:2px;justify-content:flex-start}
+.rail-b{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:36px;min-width:32px;padding:0 10px;border:0;background:none;cursor:pointer;
+  font:500 13px/1 var(--font-body);white-space:nowrap;text-align:left}
+.rail-b .rn{font-size:11px}
+.rail-b .rf{position:absolute;left:10px;right:10px;bottom:3px;height:2px;background:currentColor;transform-origin:left;transform:scaleX(var(--f,0));opacity:.5}
+.rail-b[aria-current=step] .rf{opacity:1}
+.prog{position:absolute;inset:0 0 auto 0;height:3px}
+.prog i{display:block;height:100%;transform-origin:left;transform:scaleX(0)}
+.hint{position:fixed;z-index:61;right:var(--m);bottom:calc(var(--dock-h) + 14px);display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:12px;
+  max-width:calc(100vw - 2 * var(--m));min-height:40px;transition:opacity .8s var(--ease-out),visibility .8s,translate .8s var(--ease-out);animation:hint-in .9s .9s var(--ease-decel) both}
+.hint .keys{display:flex;gap:4px}
+.hint kbd{display:grid;place-items:center;width:24px;height:24px;font:700 12px/1 var(--font-mono)}
+.hint.gone{opacity:0;visibility:hidden;translate:0 12px}
+@keyframes hint-in{from{opacity:0;translate:0 14px}}
+.slate{position:fixed;z-index:61;left:27%;top:calc((var(--bar-h) - 28px) / 2);height:28px;display:flex;align-items:center;padding:0 12px;font-size:12px;opacity:0;pointer-events:none;translate:-50% 0;white-space:nowrap}
+.slate.show{animation:slate 1.6s var(--ease-out) both}
+@keyframes slate{0%{opacity:0;translate:-50% 10px}14%,72%{opacity:1;translate:-50% 0}100%{opacity:0;translate:-50% -8px}}
+.fx-pp{position:fixed;inset:0;width:100%;height:100%;z-index:55;pointer-events:none}
+.fx-db{position:fixed;inset:0;width:100%;height:100%;z-index:54;pointer-events:none;opacity:0}
+
+/* ---------- the deck and its scenes ---------- */
+html[data-motion=full] .deck{position:fixed;inset:0;overflow:hidden}
+.deck[hidden]{display:none}
+.scene{position:absolute;inset:0;overflow:hidden;visibility:hidden;padding:var(--bar-h) var(--m) var(--dock-h);contain:layout paint}
+.scene[data-vis="1"]{visibility:visible}
+/* staging: one thing at a time on the way in, and out in the same order */
+[data-stage]{--a:clamp(0,(var(--in,1) - .45 - var(--d,0) * .06) * 5,1);--x:clamp(0,var(--out,0) * 3 - var(--d,0) * .22,1);
+  opacity:calc(var(--a) * (1 - var(--x)));translate:0 calc((1 - var(--a)) * 34px + var(--x) * -26px)}
+/* follow-through: a landing settles with a small overshoot */
+.scene.landed [data-land]{animation:land .75s var(--ease-out) both}
+@keyframes land{0%{scale:1}28%{scale:1.03}62%{scale:.994}100%{scale:1}}
+[data-z]{translate:calc(var(--mx,0) * var(--dz,0) * 1px) calc(var(--my,0) * var(--dz,0) * .6px)}
+
+/* ===== 01 hero ===== */
+.hero-in{position:relative;height:100%;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--g);grid-template-rows:minmax(0,1fr)}
+.hero-in > *{grid-row:1}
+.pp-photo{position:relative;aspect-ratio:1;align-self:end;z-index:2}
+.pp-photo img,.dp-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pp-photo[data-gl="1"] img{visibility:hidden}
+html[data-intro=run] .pp-photo{opacity:0}
+html[data-ppgl="1"] .s-hero .pp-photo{opacity:calc(1 - var(--out) * 400)}
+html[data-ppgl="0"] .s-hero .pp-photo{opacity:calc(1 - var(--out) * 2)}
+.headline{position:relative;z-index:3;align-self:end;display:flex;flex-direction:column;pointer-events:none}
+.headline .l1,.headline .l2{display:block;white-space:nowrap}
+.headline .l1{transform:translateX(calc(var(--out) * -110vw))}
+.headline .l2{transform:translateX(calc(var(--out) * 110vw))}
+.info{position:relative;z-index:4;align-self:start;display:flex;flex-direction:column;gap:16px;padding-top:clamp(14px,3vh,34px)}
+.bio{max-width:30ch}
+.figcap{position:absolute;right:0;bottom:14px;z-index:4;font-size:11px;opacity:calc(1 - var(--out) * 4)}
+.dot-r{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-right:6px}
+/* the venom-button: blobs under a goo filter reach for the pointer */
+.vb-zone{--px:0;--py:0;align-self:flex-start;margin:-30px 0 0 -40px}
+.vb-goo{position:relative;padding:30px 70px 30px 40px;filter:url(#vb-goo)}
+.vb-blob{--s:30px;position:absolute;left:38%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;background:var(--vb);pointer-events:none}
+.vb-btn{position:relative;z-index:1;display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 28px;background:var(--vb);color:var(--vb-on);
+  font:800 17px/1 var(--font-body);text-decoration:none;white-space:nowrap;transition:background-color var(--dur-instant) linear,color var(--dur-instant) linear}
+.vb-zone:has(.vb-btn:hover) .vb-blob{background:var(--vb-hover)}
+.vb-btn:hover{background:var(--vb-hover);color:var(--vb-hover-on)}
+
+/* ===== 02 games: the target mark appears only when the points have landed ===== */
+.s-games{display:flex;flex-direction:column;gap:clamp(10px,2.2vh,26px);opacity:clamp(0,(var(--in) - .55) * 4,1)}
+html[data-ppgl="1"] .s-games [data-pp-target]{opacity:clamp(0,(var(--in) - .88) * 9,1)}
+.g-head{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--g);align-items:end;flex:0 0 auto;padding-top:clamp(10px,2.5vh,30px);
+  transform:translateY(calc(var(--out) * -34vh));opacity:calc(1 - var(--out) * 2)}
+.ac-row{flex:1 1 0;min-height:0;display:flex;perspective:1200px}
+.ac-panel{position:relative;flex:1 1 0;min-width:0;overflow:hidden;text-decoration:none;outline:none;
+  transition:flex-grow var(--dur-slow) var(--ease-out),background-color var(--dur-fast) linear,color var(--dur-fast) linear;
+  transform:translate3d(calc(var(--ox) * var(--out)),calc(var(--oy) * var(--out)),calc(var(--out) * 260px)) rotate(calc(var(--or) * var(--out)))}
+.ac-panel[data-stage]{--x:clamp(0,(var(--out,0) - .5) * 2.6,1)}
+.ac-panel:hover,.ac-panel:focus-visible,.ac-row:not(:has(.ac-panel:hover,.ac-panel:focus-visible)) .ac-panel:first-child{flex-grow:4}
+.ac-top{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:6px}
+.st i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.st.live i{animation:live 1.6s ease-in-out infinite}
+@keyframes live{0%,100%{box-shadow:0 0 0 0 currentColor}50%{box-shadow:0 0 0 4px transparent}}
+.ac-name{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.ac-body{position:absolute;left:22px;top:52px;bottom:20px;width:min(340px,46%);display:flex;flex-direction:column;gap:10px;opacity:0;transition:opacity var(--dur-fast) var(--ease-out)}
+.ac-art{position:absolute;right:22px;top:52px;bottom:20px;width:min(40%,340px);opacity:0;transform:translateY(24px) scale(.96);
+  transition:opacity var(--dur-base) var(--ease-out),transform var(--dur-slow) var(--ease-decel)}
+:is(.ac-panel:hover,.ac-panel:focus-visible,.ac-row:not(:has(.ac-panel:hover,.ac-panel:focus-visible)) .ac-panel:first-child) :is(.ac-body,.ac-art){opacity:1;transform:none;transition-delay:.12s}
+:is(.ac-panel:hover,.ac-panel:focus-visible,.ac-row:not(:has(.ac-panel:hover,.ac-panel:focus-visible)) .ac-panel:first-child) .ac-name{opacity:0}
+.ac-panel .ac-top .st{opacity:0}
+:is(.ac-panel:hover,.ac-panel:focus-visible,.ac-row:not(:has(.ac-panel:hover,.ac-panel:focus-visible)) .ac-panel:first-child) .ac-top .st{opacity:1}
+.ac-desc{line-height:1.45}
+.ac-meta{font-size:12px;margin-top:auto}
+.ac-go{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;max-width:100%;min-width:0}
+
+/* ===== 03 workshop: the spiral, spun up out of the accordion's pieces ===== */
+.s-work::before{content:"";position:absolute;inset:0;background:var(--work-bg);opacity:clamp(0,(var(--in) - .3) * 2.6,1)}
+.s-work{color:var(--work-fg)}
+.sg{position:absolute;inset:0;--w:200px}
+.sg-scene{position:absolute;inset:0;perspective:1300px;perspective-origin:50% 42%;touch-action:none;cursor:grab}
+.sg-world{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:rotateX(calc(-7deg + var(--my,0) * 5deg)) rotateY(calc(var(--mx,0) * 6deg))}
+.sg-helix{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.sg-card{position:absolute;left:calc(var(--w) / -2);top:calc(var(--w) * -2 / 3);width:var(--w);aspect-ratio:3/4;transform-style:preserve-3d;color:var(--on);text-decoration:none;outline:none}
+.sg.sg-ease .sg-card{transition:transform .6s var(--ease-decel)}
+.sg-card[data-face="0"]{pointer-events:none}
+.sg-card[data-face=tiny]{visibility:hidden}
+.sg-face{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;padding:12px;background:var(--acc);backface-visibility:hidden;transition:transform var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast) linear}
+.sg-card.open .sg-face{transform:translateY(-10px) scale(1.06)}
+.sg-no{font-size:12px}
+.sg-name{margin-top:auto}
+.sg-meta{font-size:11px}
+.sg-go{font:800 13px/1.1 var(--font-body);border-top:1.5px solid currentColor;padding-top:6px}
+.sg-title{position:absolute;left:var(--m);top:calc(var(--bar-h) + 14px);z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:6px}
+.sg-head{opacity:clamp(0,(var(--asm,1) - .7) * 3.4,1)}
+.sg-detail{position:absolute;right:var(--m);top:calc(var(--bar-h) + 18px);z-index:3;width:min(330px,34vw);display:flex;flex-direction:column;gap:6px;padding:16px;
+  opacity:clamp(0,(var(--asm,1) - .85) * 6.6,1);pointer-events:none}
+.sg-detail .d-name{font-size:24px;line-height:1}
+.sg-detail .d-desc{font-size:14px;line-height:1.45}
+.sg-detail .d-meta,.sg-detail .d-go,.sg-detail .d-no{font-size:11px}
+.sg-pause{position:absolute;right:var(--m);bottom:calc(var(--dock-h) + 14px);z-index:3;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;cursor:pointer;font:400 12px/1 var(--font-mono);
+  opacity:clamp(0,(var(--asm,1) - .9) * 10,1)}
+.sg-pause-icon{box-sizing:border-box;width:10px;height:12px;border-inline:3px solid currentColor}
+.sg[data-paused="1"] .sg-pause-icon{width:0;height:0;border:0;border-left:10px solid currentColor;border-block:6px solid transparent}
+.sg-hint{position:absolute;left:var(--m);bottom:calc(var(--dock-h) + 22px);z-index:3;font-size:12px;opacity:clamp(0,(var(--asm,1) - .9) * 10,1)}
+
+/* ===== 04 projects: burnt in from light; the reel melts poster to poster; the dive into the tunnel ===== */
+.s-proj{background:var(--proj-bg);color:var(--proj-fg);opacity:clamp(0,(var(--in) - .82) * 8,1)}
+.reel{position:relative;height:100%;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--g);grid-template-rows:auto minmax(0,1fr);row-gap:clamp(10px,2vh,22px);
+  padding-top:clamp(8px,2vh,22px);padding-bottom:clamp(8px,2vh,20px);transform-origin:62% 55%;transform:scale(calc(1 + var(--out) * var(--out) * 3));opacity:calc(1 - (var(--out) - .55) * 3)}
+.reel-head{grid-column:1/-1;display:flex;align-items:flex-end;gap:var(--g);flex-wrap:wrap}
+.lq-count{margin-left:auto;white-space:nowrap;font-size:clamp(20px,2.6vw,36px)}
+.reel-stage{position:relative;grid-row:2;align-self:start;justify-self:start;max-width:100%;max-height:100%;aspect-ratio:4/3;height:100%;overflow:hidden}
+.lq-canvas,.lq-still{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.lq-still{visibility:hidden}
+.reel[data-gl="0"] .lq-still{visibility:visible}
+.reel-tiles{grid-row:2;list-style:none;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tile{display:grid;grid-template-columns:72px 1fr;gap:2px 14px;padding:10px;text-decoration:none;color:inherit;transition:background-color var(--dur-fast) linear,color var(--dur-fast) linear,padding var(--dur-base) var(--ease-out)}
+.thumb{grid-row:1/4;width:72px;height:54px;object-fit:cover}
+.tno{font-size:11px}
+.tdesc{grid-column:1/-1;font-size:14px;line-height:1.45;display:none}
+.tstack{grid-column:2;font-size:11px}
+.tgo{grid-column:1/-1;font:800 13px/1 var(--font-body);margin-top:6px;display:none}
+.tgo.mono{font:400 11px/1 var(--font-mono)}
+li.on .tdesc,li.on .tgo{display:block}
+
+/* ===== 05 system: the tunnel opens from the middle of the reel (an iris), the copy sits on solid blocks ===== */
+.s-sys{background:var(--sys-bg);color:var(--sys-fg);clip-path:circle(calc(var(--in) * var(--in) * 80vmax) at 50% 50%)}
+.as{position:absolute;inset:0;overflow:hidden}
+.as pre{font:400 10px/1 var(--font-mono);color:var(--ascii);white-space:pre;overflow:hidden;margin:0}
+.sys-copy{position:relative;z-index:2;display:flex;flex-direction:column;gap:10px;width:min(560px,100%);margin-top:clamp(12px,3vh,36px);padding:clamp(14px,2vw,24px)}
+.cells{position:absolute;z-index:2;left:var(--m);right:var(--m);bottom:calc(var(--dock-h) + clamp(12px,2.4vh,28px));list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g)}
+.cells li{padding:14px 16px 16px}
+.cells .big{display:block;font-size:12px;margin-bottom:6px}
+.cells strong{display:block;margin-bottom:4px}
+.cells p{font-size:14px;line-height:1.45}
+.as-pause{position:absolute;z-index:3;right:var(--m);top:calc(var(--bar-h) + clamp(12px,3vh,36px));display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;cursor:pointer;font:400 12px/1 var(--font-mono)}
+
+/* ===== 06 contact: out of the light at the end of the tunnel ===== */
+.s-contact{background:var(--ct-bg);color:var(--ct-fg);clip-path:circle(calc(var(--in) * var(--in) * 80vmax) at 50% 50%)}
+.ct-in{height:100%;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.6vh,28px);max-width:1100px}
+.ct-title{opacity:clamp(0,(var(--in) - .6) * 4,1)}
+html[data-ppgl="1"] .s-contact .ct-title{opacity:calc(clamp(0,(var(--in) - .6) * 4,1) - var(--out) * 300)}
+.ct-in > p{max-width:42ch}
+.ct-links a{display:inline-flex;align-items:center;min-height:44px}
+
+/* ===== 07 the end: the name reassembles ===== */
+.s-end{background:var(--end-bg);color:var(--end-fg);opacity:clamp(0,(var(--in) - .04) * 4,1)}
+.end-in{height:100%;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.4vh,26px)}
+html[data-ppgl="1"] .end-name{opacity:clamp(0,(var(--in) - .9) * 10,1)}
+.s-end [data-stage]{--a:clamp(0,(var(--in,1) - .86 - var(--d,0) * .03) * 9,1)}
+.end-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;font-size:14px}
+.end-foot a{display:inline-flex;align-items:center;min-height:44px}
+.again{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;cursor:pointer;background:none}
+
+/* ===== project pages: the poster stage sits under the scenes; it comes apart, then leaves ===== */
+.deck:not([data-view=home]){background:var(--bg)}
+.pstage{position:absolute;z-index:0;pointer-events:none;right:var(--m);top:calc(var(--bar-h) + 3vh);bottom:calc(var(--dock-h) + 3vh);width:56%;display:grid;place-items:center;perspective:1800px}
+.pstage[data-off="1"]{visibility:hidden}
+.ev-art{width:100%;height:100%;display:grid;place-items:center;transform-style:preserve-3d;transform:rotateY(calc(var(--mx,0) * 9deg)) rotateX(calc(var(--my,0) * -6deg))}
+.ev-stack{position:relative;width:min(100%,calc((100dvh - var(--bar-h) - var(--dock-h) - 8vh) * 4 / 3));aspect-ratio:4/3;transform-style:preserve-3d;
+  transform:translateY(calc(var(--off) * -62vh)) rotateX(calc(var(--e) * 52deg)) rotateZ(calc(var(--e) * -30deg)) scale(calc(1 - var(--e) * .24));opacity:calc(1 - var(--off) * 1.3)}
+.ev-part{position:absolute;inset:0;width:100%;height:100%;transform:translateZ(calc(var(--z) * (var(--e) + var(--off) * 1.4) * 1px))}
+.ev-poster{object-fit:cover;display:block}
+.ev-l,.ev-base{display:grid;align-content:end;gap:6px;padding:5%}
+.ev-l .lno,.ev-base .lno{font-size:12px}
+.pc-copy{position:relative;z-index:2;height:100%;width:min(40%,520px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px}
+.s-cover .pc-copy{transform:translateX(calc(var(--out) * -18vw));opacity:calc(1 - var(--out) * 1.6)}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;text-decoration:none;font-weight:800;font-size:14px}
+.pn{font-size:12px}
+.ev-labels{list-style:none;display:grid;gap:10px;font-size:15px;line-height:1.4;width:100%}
+.ev-labels li{padding-top:8px}
+.ev-labels strong{display:block}
+.ev-hint{font-size:12px}
+.st-in{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--g);align-content:center;row-gap:clamp(16px,3vh,36px)}
+.st-in .pn{grid-column:1/-1}
+.st-in .lead{grid-column:1/9}
+.st-in .stack{grid-column:10/13;display:flex;flex-direction:column;gap:4px;font-size:13px;align-self:start;padding-top:8px}
+.nextp{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding-top:18px}
+.nextp > span{flex:0 0 100%;font-size:13px}
+.nx{text-decoration:none}
+/* before-after on the Bowling page */
+.ba{height:100%;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--g);align-content:center;--x:46%}
+.ba-head{grid-column:1/5;display:flex;flex-direction:column;gap:14px;align-self:center}
+.ba-stage{grid-column:5/-1;position:relative;width:100%;max-height:calc(100dvh - var(--bar-h) - var(--dock-h) - 6vh);aspect-ratio:16/9;overflow:hidden;background:#222}
+.ba-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ba-trk{clip-path:inset(0 0 0 var(--x))}
+.ba-line{position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:#fff;z-index:3;pointer-events:none}
+.ba-knob{position:absolute;top:50%;left:var(--x);z-index:4;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;display:grid;place-items:center;font:800 22px/1 var(--font-body);pointer-events:none}
+.ba-range{position:absolute;inset:0 -28px;width:calc(100% + 56px);height:100%;margin:0;z-index:5;appearance:none;-webkit-appearance:none;background:none;cursor:ew-resize;touch-action:pan-y}
+.ba-range::-webkit-slider-runnable-track{height:100%;background:none}
+.ba-range::-webkit-slider-thumb{-webkit-appearance:none;width:56px;height:100%;opacity:0}
+.ba-range::-moz-range-track{height:100%;background:none}
+.ba-range::-moz-range-thumb{width:56px;height:100%;border:0;opacity:0}
+.ba-range:focus{outline:none}
+.ba-tag{position:absolute;top:12px;z-index:2;padding:4px 8px;font-size:12px;background:#111;color:#fff}
+.ba-tag.l{left:12px}.ba-tag.r{right:12px}
+
+/* ---------- the view transition: the reel's poster grows into the project page (and back) ---------- */
+::view-transition-group(poster){animation-duration:var(--dur-morph);animation-timing-function:var(--ease-decel)}
+html[data-vt]::view-transition-old(root){animation:vt-out var(--dur-page) var(--ease-in) both}
+html[data-vt]::view-transition-new(root){animation:vt-iris var(--dur-morph) var(--ease-decel) both}
+@keyframes vt-iris{from{clip-path:inset(48% 48% 48% 48%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes vt-out{to{opacity:.4;scale:.97}}
+
+/* ---------- tablets: the open panel drops its art so the copy and button fit ---------- */
+@media (max-width:1100px){
+  .ac-art{display:none}
+  .ac-body{width:auto;right:22px}
+}
+
+/* ---------- phones ---------- */
+@media (max-width:760px){
+  .bar nav{display:none}
+  .mt{margin-left:auto}
+  .rail-b:not([aria-current=step]) .rl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .rail-b{padding:0 6px;min-width:28px}
+  .rail ol{gap:0}
+  .figcap{display:none}
+  .hint{top:calc(var(--bar-h) + 40vh);bottom:auto;left:var(--m);right:var(--m);font-size:11px}
+  .slate{display:none}
+  .s-games{gap:10px}
+  .ac-row{flex-direction:column}
+  .ac-panel{flex:1 1 0;min-height:44px}
+  .ac-name{writing-mode:horizontal-tb;transform:none;left:16px;right:auto;bottom:auto;top:50%;translate:0 -50%;justify-content:flex-start}
+  .ac-panel:hover,.ac-panel:focus-visible,.ac-row:not(:has(.ac-panel:hover,.ac-panel:focus-visible)) .ac-panel:first-child{flex-grow:5}
+  .ac-body{width:auto;right:16px;left:16px;top:40px;bottom:14px;gap:6px}
+  .ac-desc{font-size:13px}
+  .ac-art,.ac-meta{display:none}
+  .ac-go{min-height:40px}
+  .sg-detail{left:var(--m);right:var(--m);top:auto;bottom:calc(var(--dock-h) + 70px);width:auto;padding:12px}
+  .sg-detail .d-desc{display:none}
+  .sg-hint{display:none}
+  .sg-world{top:46%}
+  .reel{grid-template-rows:auto auto minmax(0,1fr)}
+  .reel-stage{grid-column:1/-1;grid-row:2;width:auto;height:min(30dvh,calc((100vw - 2 * var(--m)) * .75));max-height:none}
+  .reel-head .lab{white-space:nowrap}
+  .reel-tiles{grid-column:1/-1;grid-row:3}
+  .tile{grid-template-columns:1fr;padding:8px 10px}
+  .thumb,.tstack{display:none}
+  .tdesc{font-size:13px}
+  .sys-copy{margin-top:8px}
+  .cells{grid-template-columns:1fr 1fr;gap:8px}
+  .cells li{padding:10px 12px}
+  .cells p{display:none}
+  .as-pause{top:auto;bottom:calc(var(--dock-h) + 12px);right:auto;left:var(--m)}
+  .cells{bottom:calc(var(--dock-h) + 70px)}
+  .pstage{left:var(--m);right:var(--m);width:auto;top:calc(var(--bar-h) + 2vh);bottom:auto;height:36%}
+  .pc-copy{width:100%;justify-content:flex-end;padding-bottom:3vh}
+  .s-anat .pc-copy{justify-content:flex-end}
+  .ev-labels{font-size:13px;gap:6px}
+  .ev-labels span{display:none}
+  .st-in .lead,.st-in .stack{grid-column:1/-1}
+  .st-in .stack{flex-direction:row;flex-wrap:wrap;gap:4px 12px}
+  .ba-head,.ba-stage{grid-column:1/-1}
+  .ba{align-content:center;row-gap:16px}
+}
+
+/* ---------- reduced motion: the same scenes as a scroll-snapped page, every effect still ---------- */
+html[data-motion=reduce]{scroll-snap-type:y mandatory}
+html[data-motion=reduce] .scene{position:relative;inset:auto;visibility:visible;min-height:100dvh;scroll-snap-align:start;--in:1 !important;--out:0 !important;--st:0;clip-path:none;contain:none}
+html[data-motion=reduce] :is(.fx-pp,.fx-db,.hint,.slate,.prog,.dp-canvas){display:none}
+html[data-motion=reduce] .pp-photo{opacity:1 !important}
+html[data-motion=reduce] .pp-photo img{visibility:visible !important}
+html[data-motion=reduce] [data-stage]{opacity:1;translate:none}
+html[data-motion=reduce] :is(.ac-panel,.ac-body,.ac-art,.sg-face,.tile,.hint){transition:none !important}
+html[data-motion=reduce] .st.live i{animation:none}
+html[data-motion=reduce] [data-z]{translate:none}
+html[data-motion=reduce] .s-work::before{opacity:1}
+html[data-motion=reduce] .sg-scene{position:relative;inset:auto;height:auto;perspective:none;cursor:auto;display:flex;justify-content:center;padding-top:calc(var(--w) * 1.2)}
+html[data-motion=reduce] .sg{position:relative;inset:auto;min-height:calc(100dvh - var(--bar-h) - var(--dock-h));--w:clamp(110px,15vw,190px)}
+html[data-motion=reduce] .sg-world{position:relative;left:auto;top:auto;transform:none;transform-style:flat;width:calc(var(--w) * 4.2);height:calc(var(--w) * 2.2)}
+html[data-motion=reduce] .sg-helix{left:50%;top:calc(var(--w) * .9);transform:none;transform-style:flat}
+html[data-motion=reduce] .sg-card{transform:rotate(calc((var(--i) - 3) * 9deg));transform-origin:50% 250%;transform-style:flat}
+html[data-motion=reduce] :is(.sg-card:hover,.sg-card:focus-visible){z-index:1}
+html[data-motion=reduce] :is(.sg-pause,.sg-hint,.sg-detail){display:none}
+html[data-motion=reduce] .sg-title{position:relative;left:auto;top:auto;padding-top:20px}
+html[data-motion=reduce] .reel{transform:none;opacity:1}
+html[data-motion=reduce] .tdesc{display:block}
+html[data-motion=reduce] .s-sys{min-height:100dvh}
+html[data-motion=reduce] .as-pause{display:none}
+html[data-motion=reduce] .pstage{position:absolute;top:calc(var(--bar-h) + 3vh);height:calc(100dvh - var(--bar-h) - var(--dock-h) - 6vh);bottom:auto}
+html[data-motion=reduce] .deck{position:relative}
+html[data-motion=reduce] .s-cover .pc-copy{transform:none;opacity:1}
+html[data-motion=reduce] .ev-labels li{opacity:1}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none !important}
+}
+html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=reduce] *::after{animation:none !important}
+
+@media (max-width:1100px){.slate{display:none}}
