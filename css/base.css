@@ -317,6 +317,11 @@ html[data-motion=reduce] .sg-world{position:relative;left:auto;top:auto;transfor
 html[data-motion=reduce] .sg-helix{left:50%;top:calc(var(--w) * .9);transform:none;transform-style:flat}
 html[data-motion=reduce] .sg-card{transform:rotate(calc((var(--i) - 3) * 9deg));transform-origin:50% 250%;transform-style:flat}
 html[data-motion=reduce] :is(.sg-card:hover,.sg-card:focus-visible){z-index:1}
+/* the still fan never flips: WebKit paints the 王 back over the face when transform-style is flat, so drop it;
+   and a phone-sized card keeps its words on the card (they spilled onto the dark page at 390) */
+html[data-motion=reduce] .sg-card::after{display:none}
+html[data-motion=reduce] .sg-face{overflow:hidden}
+@media (max-width:600px){html[data-motion=reduce] .sg-meta{display:none}html[data-motion=reduce] .sg-face{gap:4px;padding:10px}html[data-motion=reduce] .sg-go{font-size:11px}}
 html[data-motion=reduce] :is(.sg-pause,.sg-hint,.sg-detail){display:none}
 html[data-motion=reduce] .sg-title{position:relative;left:auto;top:auto;padding-top:20px}
 html[data-motion=reduce] .reel{transform:none;opacity:1}
