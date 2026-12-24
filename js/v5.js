@@ -1,10 +1,3 @@
-/* v5.js: round five's layer over the v3 deck engine (deanthoneeking.com), round four's tricks with two full halves
-   and a steady wheel. Every scene-to-scene move runs a
-   full-screen trick on one WebGL canvas (TX: halftone, Bauhaus shapes, exploded shards, ascii dissolve, liquid
-   melt, glitch slit-scan, dither wipe, grid cells, torn strips), and each scene gets its headline tricks:
-   kinetic split type, text scramble, odometer numerals, counters, magnetic cursor and buttons, 3D tilt,
-   marquees, glitch, stamps. Recipes: .claude/skills/motion-craft (SKILL.md and effects/*.md), adapted.
-   Transform and opacity only in CSS; the heavy layers are canvas. Reduced motion: every trick on its still. */
 (() => {
 'use strict';
 const E = window.ENGINE, SK = window.V4SKIN || {};
@@ -17,7 +10,6 @@ const fine = matchMedia('(pointer: fine)');
 const cssv = (n) => getComputedStyle(html).getPropertyValue(n).trim();
 const pad2 = (n) => String(n).padStart(2, '0');
 
-/* ================= TX: the transition shader, one canvas for every deck ================= */
 const KINDS = { dither: 0, melt: 1, ascii: 2, shards: 3, glitch: 4, halftone: 5, shapes: 6, grid: 7, torn: 8 };
 const TX = (() => {
   const canvas = document.createElement('canvas');
@@ -269,7 +261,6 @@ void main() {
     prog = GL.prog(gl, GL.QUAD, FRAG); draw = GL.quad(gl, prog);
     U = Object.fromEntries(['u_res', 'u_t', 'u_k', 'u_dpr', 'u_ink', 'u_acc', 'u_acc2', 'u_paper', 'u_gly', 'u_gc'].map((k) => [k, gl.getUniformLocation(prog, k)]));
   } catch (err) { console.warn('tx: off', err); html.dataset.txgl = '0'; return { draw() {} }; }
-  // the glyph atlas for the ascii dissolve: the tunnel's own ramp, white on clear
   const RAMP = ' .:-=+*#%@';
   document.fonts.ready.then(() => {
     const c = document.createElement('canvas'); c.width = 320; c.height = 32;
@@ -303,19 +294,13 @@ void main() {
   };
 })();
 
-// which trick each deck's transitions use: V4SKIN.tx[view] lists one kind per scene boundary (null: the v3 move alone)
 const planOf = (d) => (SK.tx || {})[d.view.dataset.view] || [];
-// a jump across several scenes plays no cover (no strobe): only a single step or a scrub draws one
 const covered = (d) => html.dataset.txgl === '1' && !(d.tw && Math.abs(d.tw.to - d.tw.from) > 1.01);
 for (const [view, d] of E.decks) {
   const plan = planOf(d);
   d.rest = Math.round(d.pos);
   const land0 = d.land.bind(d);
   d.land = function (q) { this.rest = Math.round(this.pos); return land0(q); };
-  /* v5: the scenes on a covered boundary run on the two halves of the film. The leaving scene plays its exit in the
-     first half and is gone by the midpoint, under the closed cover; the arriving scene is set in place under it and
-     only its staged copy (--ain, data-stage) moves, starting as the cover opens. Backwards plays the same film in
-     reverse. */
   d.v5 = (s, p, vin, vout, ain) => {
     if (!covered(d)) return [vin, vout, ain, false];
     let hide = false, txin = '';
@@ -339,7 +324,6 @@ for (const [view, d] of E.decks) {
       if (u > 0 && u < 1) { kind = plan[k] || null; t = u; break; }
     }
     if (!covered(d)) kind = null;
-    // the film runs in time order: going back, the scene we leave is the higher one, so the clock turns round
     const back = p < d.rest;
     html.dataset.tx = kind || '';
     TX.draw(kind, back ? 1 - t : t);
@@ -349,9 +333,6 @@ for (const [view, d] of E.decks) {
 
 addEventListener('viewchange', () => { E.PP.draw('hero', null); E.PP.draw('end', null); });
 
-/* a jump across several scenes (a dot, a bar link, Run it again, a burst of keys) is one cut, not a sweep: a cover
-   in the target scene's own colour fades in, the deck jumps under it, the cover fades out. One luminance change,
-   so the six scenes' light and dark grounds never strobe past (WCAG 2.3.1: at most three flashes a second). */
 const cut = document.createElement('div');
 cut.className = 'fx-cut'; cut.setAttribute('aria-hidden', 'true');
 document.body.appendChild(cut);
@@ -381,9 +362,6 @@ for (const [, d] of E.decks) {
   d.next = function (k, antic) { if (pend !== null) { pend = clamp(pend + k, 0, this.N - 1); return; } return nx(k, antic); };
 }
 
-/* ================= v5: one film per step, a steady wheel ================= */
-/* A single step plays one film of FILM ms on a symmetric curve, so the two halves mirror each other and hand off at
-   full speed at the midpoint. A step that starts mid-way (a released swipe) joins the same film where it stands. */
 const FILM = 1000, COOL = 220;
 const INOUT = E.bez(0.6, 0, 0.4, 1);
 const INV = (y) => { let lo = 0, hi = 1; for (let n = 0; n < 24; n++) { const m = (lo + hi) / 2; if (INOUT(m) < y) lo = m; else hi = m; } return (lo + hi) / 2; };
@@ -403,9 +381,6 @@ for (const [, d] of E.decks) {
   };
 }
 
-/* The wheel and trackpad no longer scrub. One gesture starts one step; every wheel event after it is swallowed until
-   the film ends plus a cooldown, and then until the gesture itself is over: a quiet gap, or a fresh push that rises
-   well above the decaying momentum tail. So a flick, a fast wheel spin or a trackpad's inertia moves one scene. */
 const W = { acc: 0, last: 0, mags: [], until: 0, armed: true };
 addEventListener('wheel', (e) => {
   const d = E.deck;
@@ -420,17 +395,16 @@ addEventListener('wheel', (e) => {
   if (!W.armed) { if (gap > 180 || (mag > prev * 2.2 && mag > 14)) W.armed = true; else return; }
   if (gap > 180) W.acc = 0;
   W.acc += dy;
-  if (Math.abs(W.acc) < 26) return;           // a trackpad starts small; a wheel notch fires at once
+  if (Math.abs(W.acc) < 26) return;
   const dir = Math.sign(W.acc);
   W.acc = 0; W.armed = false;
   const from = Math.round(d.pos), to = clamp(from + dir, 0, d.N - 1);
   if (to === from) return;
   d.goTo(to);
   W.until = now + (d.tw ? d.tw.dur : FILM) + COOL;
-  html.dataset.wheel = String((+html.dataset.wheel || 0) + 1);   // the steady-scroll check counts steps here
+  html.dataset.wheel = String((+html.dataset.wheel || 0) + 1);
 }, { passive: false });
 
-/* ================= kinetic split type: lines split into letters that rise in, follow the pointer, scatter out ================= */
 function split(el) {
   if (el.dataset.split) return;
   el.dataset.split = '1';
@@ -456,7 +430,6 @@ function split(el) {
   if (host) host.dataset.chn = i;
 }
 $$('[data-split]').forEach((h) => $$(h.dataset.split, h).forEach(split));
-// the letters near the pointer lift (mouse only, the hero and the call to action)
 const lifts = $$('[data-lift]');
 let liftRaf = 0, lx = -1e4, ly = -1e4;
 function liftFrame() {
@@ -474,7 +447,6 @@ function liftFrame() {
 addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; lx = e.clientX; ly = e.clientY; if (!liftRaf) liftRaf = requestAnimationFrame(liftFrame); }, { passive: true });
 document.addEventListener('pointerleave', () => { lx = ly = -1e4; if (!liftRaf) liftRaf = requestAnimationFrame(liftFrame); });
 
-/* ================= text scramble: mono labels decode into place when their scene lands ================= */
 const GLY = '!<>-_\\/[]{}=+*^?#%01234567890ABCDEFXYZ';
 function scramble(el, ms = 620) {
   if (reduced() || el._scr) return;
@@ -496,7 +468,6 @@ function scramble(el, ms = 620) {
 }
 $$('[data-scramble-hover]').forEach((el) => { el.addEventListener('pointerenter', () => scramble(el, 420)); el.addEventListener('focus', () => scramble(el, 420)); });
 
-/* ================= counters: numbers count up when their scene lands ================= */
 $$('[data-players]').forEach((el) => { el.dataset.count = el.dataset.players; });
 function count(el) {
   const to = +el.dataset.count, from = +(el.dataset.from || 0), suf = el.dataset.suffix || '';
@@ -506,7 +477,6 @@ function count(el) {
   el.textContent = from + suf; requestAnimationFrame(step);
 }
 
-/* ================= odometer numerals: each scene's number rolls into place ================= */
 function odo(host, n) {
   host.textContent = '';
   for (const d of String(n)) {
@@ -522,7 +492,6 @@ for (const [, d] of E.decks) d.scenes.forEach((s, k) => {
 });
 $$('.lq-count b').forEach((b) => { b.classList.add('odo-host'); });
 
-/* ================= magnetic cursor and buttons (mouse only) ================= */
 const MAG = '.vb-btn,.again,.sg-pause,.as-pause,.nx,.back,.ct-links a,.mt,.bar nav a,[data-mag]';
 const cur = document.createElement('div'); cur.className = 'v4-cur'; cur.setAttribute('aria-hidden', 'true'); cur.innerHTML = '<i></i>';
 document.body.appendChild(cur);
@@ -554,7 +523,6 @@ document.addEventListener('pointerleave', () => { cur.dataset.on = 'off'; if (C.
 addEventListener('pointerdown', () => { cur.classList.remove('tap'); void cur.offsetWidth; cur.classList.add('tap'); });
 addEventListener('motionchange', () => { if (reduced()) { cur.dataset.on = 'off'; if (C.el) C.el.style.translate = ''; C.el = null; } });
 
-/* ================= 3D tilt: cards lean toward the pointer ================= */
 $$('[data-tilt]').forEach((host) => $$(host.dataset.tilt, host).forEach((card) => {
   let raf = 0, px = 0, py = 0;
   const put = () => { raf = 0; card.style.rotate = `${(-py).toFixed(3)} ${px.toFixed(3)} 0 ${(Math.hypot(px, py) * 9).toFixed(2)}deg`; };
@@ -567,12 +535,10 @@ $$('[data-tilt]').forEach((host) => $$(host.dataset.tilt, host).forEach((card) =
   card.addEventListener('pointerleave', () => { card.classList.remove('tilting'); card.style.rotate = ''; });
 }));
 
-/* ================= the brutalist poster triptych: the portrait printed three times, one as a colour negative ================= */
 const heroImg = $('.s-hero .pp-photo img');
 $$('[data-copy-of=hero]').forEach((img) => { if (heroImg) img.src = heroImg.src; });
 $$('[data-z]').forEach((el) => el.style.setProperty('--dz', el.dataset.z));
 
-/* ================= landing: each scene's land runs its numerals, counters, scrambles, stamps and glitch ================= */
 function land(s) {
   s.classList.remove('v4-land'); void s.offsetWidth; s.classList.add('v4-land');
   $$('[data-count]', s).forEach(count);
@@ -587,11 +553,9 @@ new MutationObserver((ms) => {
     if (m.attributeName === 'data-vis' && s.dataset.vis === '0') leave(s);
   }
 }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'data-vis'], attributeOldValue: true });
-// reduced motion: everything rests on its final frame
 function still() { if (!reduced()) return; $$('[data-count]').forEach((el) => { el.textContent = el.dataset.count + (el.dataset.suffix || ''); }); $$('.scene').forEach((s) => s.classList.add('v4-land')); }
 addEventListener('motionchange', still);
 
-/* ================= the intro: the hero's letters and numerals arrive once the fonts are in ================= */
 document.fonts.ready.then(() => {
   html.dataset.v4 = 'ready';
   const first = E.deck && E.deck.scene();

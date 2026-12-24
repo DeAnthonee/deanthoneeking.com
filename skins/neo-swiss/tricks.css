@@ -1,9 +1,6 @@
-/* ===== Neo-Swiss v4: Bauhaus and Constructivism brought onto the grid =====
-   The twelve-column grid draws itself on each landing, rules slide in under every heading, the scene numbers
-   roll like an odometer, and the hero gets the three Bauhaus primitives in the three primaries. */
 :root{
-  --yellow:oklch(84% .17 88);      /* Bauhaus yellow #f7c600: shapes only */
-  --blue:oklch(45% .15 258);       /* Bauhaus blue #1c4fa0: shapes only */
+  --yellow:oklch(84% .17 88);
+  --blue:oklch(45% .15 258);
   --tx-ink:var(--ink);--tx-glitch:var(--paper);--tx-acc:var(--red);--tx-acc2:var(--yellow);--tx-paper:var(--paper);
   --grain-o:.07;--gl-a:var(--red);--gl-b:var(--blue);--grid-hair:oklch(17.7% .002 107 / .11);
 }
@@ -12,7 +9,6 @@
 .knum{font:800 clamp(140px,40vh,420px)/1 var(--font-disp);letter-spacing:-.07em;color:currentColor;opacity:.07;right:calc(var(--m) - .04em);bottom:calc(var(--dock-h) - .1em)}
 .s-hero .knum{opacity:.0}
 
-/* rules slide in under each heading on the landing (constructivist bars, strict red) */
 :is(.g-copy h2,.sg-head,.reel-head h2,.sys-copy h2,.ct-title,.pt){position:relative}
 :is(.g-copy h2,.sg-head,.reel-head h2,.sys-copy h2,.ct-title,.pt)::after{content:"";position:absolute;left:0;bottom:-.08em;width:2.2em;height:max(6px,.08em);background:var(--red);transform-origin:0 50%;transform:scaleX(0)}
 .v4-land :is(.g-copy h2,.sg-head,.reel-head h2,.sys-copy h2,.ct-title,.pt)::after{animation:rule .7s .25s cubic-bezier(.2,0,0,1) both}
@@ -20,7 +16,6 @@
 @keyframes rule{to{transform:scaleX(1)}}
 html[data-motion=reduce] :is(.g-copy h2,.sg-head,.reel-head h2,.sys-copy h2,.ct-title,.pt)::after{animation:none;transform:none}
 
-/* 01 hero: circle, square, triangle (Bauhaus) on the grid, flown in along it, pushed by the pointer */
 .bh{position:absolute;inset:0;pointer-events:none;z-index:1}
 .bh i{position:absolute;display:block}
 .bh-c{right:2%;bottom:6%;width:min(54vh,40vw);aspect-ratio:1;border-radius:50%;background:var(--yellow);z-index:0;
@@ -42,7 +37,6 @@ html[data-motion=reduce] :is(.g-copy h2,.sg-head,.reel-head h2,.sys-copy h2,.ct-
 .mq-hero{top:0;z-index:3;border-bottom:2px solid var(--ink);color:var(--ink);font:400 12px/1 var(--font-mono);padding:7px 0;--mq-dur:40s;opacity:calc(1 - var(--out) * 3)}
 .headline .ch{transform-origin:50% 100%}
 
-/* 02 games: a strict ticker over the dock, a red block label, cards that tilt */
 .s-games{padding-bottom:calc(var(--dock-h) + 36px)}
 .mq-games{bottom:var(--dock-h);height:36px;display:flex;align-items:center;border-top:2px solid var(--ink);color:var(--ink);font:400 12px/1 var(--font-mono);letter-spacing:.04em;z-index:3}
 .g-copy{position:relative}
@@ -53,13 +47,11 @@ html[data-motion=reduce] :is(.g-copy h2,.sg-head,.reel-head h2,.sys-copy h2,.ct-
 .ac-panel::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.3),transparent 45%);transition:opacity .3s}
 .ac-panel.tilting::after{opacity:1}
 
-/* 03 workshop: a red hairline floor and a striped red sun (a Bauhaus circle) under the spiral */
 .s-work{--grid-c:oklch(59% .221 25 / .35);--sun-c:var(--red)}
 .s-work .synth{opacity:calc(clamp(0,(var(--in) - .4) * 2.5,1) * (1 - var(--out)))}
 .s-work .synth-sun{opacity:.85}
 .st-work{position:relative;display:inline-block;margin:0 0 10px}
 
-/* 04 projects: a grid screen on the reel, the counter as a red block */
 .reel-stage{position:relative}
 .riso{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:.3;
   background:linear-gradient(90deg,var(--red) 1px,transparent 1px) 0 0/calc(100% / 12) 100%;
@@ -67,12 +59,10 @@ html[data-motion=reduce] :is(.g-copy h2,.sg-head,.reel-head h2,.sys-copy h2,.ct-
 .reel-head{position:relative}
 .st-proj{right:0;top:6px}
 
-/* 05 system: CRT over the tunnel, a mono deploy ticker */
 .mq-sys{bottom:calc(var(--dock-h) + 6px);z-index:2;color:var(--paper);font:400 12px/1 var(--font-mono);letter-spacing:.06em;opacity:.85}
 .stat{color:var(--red-ink)}
 .stat b{font:800 22px/1 var(--font-disp);letter-spacing:-.02em;color:var(--ink)}
 
-/* 06 contact: a wall of kinetic type on the red */
 .mq-wall{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:center;overflow:hidden;z-index:0;
   font:800 clamp(80px,21vh,230px)/.86 var(--font-disp);letter-spacing:-.06em;opacity:calc(clamp(0,(var(--in) - .5) * 3,1) * (1 - var(--out) * 2))}
 .mq-wall .mq{position:relative}
@@ -80,7 +70,6 @@ html[data-motion=reduce] :is(.g-copy h2,.sg-head,.reel-head h2,.sys-copy h2,.ct-
 .mq-b{color:transparent;-webkit-text-stroke:1.5px oklch(100% 0 0 / .35);--mq-dur:26s}
 .ct-in{position:relative;z-index:2}
 
-/* 07 end */
 .s-end .stamp.st-end{position:absolute;right:var(--m);top:6%;width:auto;height:auto;align-self:auto;font:800 clamp(18px,2vw,28px)/1 var(--font-disp);padding:10px 16px}
 .mq-end{position:relative;margin:8px 0;color:var(--ink);font:400 12px/1 var(--font-mono);letter-spacing:.06em;border-block:2px solid var(--ink);padding:8px 0}
 

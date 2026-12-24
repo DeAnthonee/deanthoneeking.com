@@ -1,6 +1,3 @@
-/* ===== base.css: the deck's structure, shared by both skins. A skin sets the tokens and the look. =====
-   Each scene gets --in (0 to 1 as it arrives) and --out (0 to 1 as it leaves) from the engine; everything
-   below that moves is a function of those two numbers, so a wheel or a swipe scrubs it frame by frame. */
 @property --e{syntax:'<number>';inherits:true;initial-value:0}
 @view-transition{navigation:auto}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -18,7 +15,6 @@ h1:focus,h1:focus-visible{outline:none}
 .scene:focus,.scene:focus-visible{outline:none}
 kbd{font:inherit}
 
-/* ---------- the chrome: the bar on top, the dock below (counter, rail with names, progress) ---------- */
 .bar{position:fixed;inset:0 0 auto 0;z-index:60;height:var(--bar-h);display:flex;align-items:center;gap:var(--g);padding:0 var(--m)}
 .bar .who{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none}
 .bar nav{display:flex;gap:clamp(12px,2vw,28px);margin-left:auto}
@@ -49,20 +45,16 @@ kbd{font:inherit}
 .fx-pp{position:fixed;inset:0;width:100%;height:100%;z-index:55;pointer-events:none}
 .fx-db{position:fixed;inset:0;width:100%;height:100%;z-index:54;pointer-events:none;opacity:0}
 
-/* ---------- the deck and its scenes ---------- */
 html[data-motion=full] .deck{position:fixed;inset:0;overflow:hidden}
 .deck[hidden]{display:none}
 .scene{position:absolute;inset:0;overflow:hidden;visibility:hidden;padding:var(--bar-h) var(--m) var(--dock-h);contain:layout paint}
 .scene[data-vis="1"]{visibility:visible}
-/* staging: one thing at a time on the way in, and out in the same order */
 [data-stage]{--a:clamp(0,(var(--in,1) - .45 - var(--d,0) * .06) * 5,1);--x:clamp(0,var(--out,0) * 3 - var(--d,0) * .22,1);
   opacity:calc(var(--a) * (1 - var(--x)));translate:0 calc((1 - var(--a)) * 34px + var(--x) * -26px)}
-/* follow-through: a landing settles with a small overshoot */
 .scene.landed [data-land]{animation:land .75s var(--ease-out) both}
 @keyframes land{0%{scale:1}28%{scale:1.03}62%{scale:.994}100%{scale:1}}
 [data-z]{translate:calc(var(--mx,0) * var(--dz,0) * 1px) calc(var(--my,0) * var(--dz,0) * .6px)}
 
-/* ===== 01 hero ===== */
 .hero-in{position:relative;height:100%;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--g);grid-template-rows:minmax(0,1fr)}
 .hero-in > *{grid-row:1}
 .pp-photo{position:relative;aspect-ratio:1;align-self:end;z-index:2}
@@ -79,7 +71,6 @@ html[data-ppgl="0"] .s-hero .pp-photo{opacity:calc(1 - var(--out) * 2)}
 .bio{max-width:30ch}
 .figcap{position:absolute;right:0;bottom:14px;z-index:4;font-size:11px;opacity:calc(1 - var(--out) * 4)}
 .dot-r{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-right:6px}
-/* the venom-button: blobs under a goo filter reach for the pointer */
 .vb-zone{--px:0;--py:0;align-self:flex-start;margin:-30px 0 0 -40px}
 .vb-goo{position:relative;padding:30px 70px 30px 40px;filter:url(#vb-goo)}
 .vb-blob{--s:30px;position:absolute;left:38%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;background:var(--vb);pointer-events:none}
@@ -88,7 +79,6 @@ html[data-ppgl="0"] .s-hero .pp-photo{opacity:calc(1 - var(--out) * 2)}
 .vb-zone:has(.vb-btn:hover) .vb-blob{background:var(--vb-hover)}
 .vb-btn:hover{background:var(--vb-hover);color:var(--vb-hover-on)}
 
-/* ===== 02 games: the target mark appears only when the points have landed ===== */
 .s-games{display:flex;flex-direction:column;gap:clamp(10px,2.2vh,26px);opacity:clamp(0,(var(--in) - .55) * 4,1)}
 html[data-ppgl="1"] .s-games [data-pp-target]{opacity:clamp(0,(var(--in) - .88) * 9,1)}
 .g-head{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--g);align-items:end;flex:0 0 auto;padding-top:clamp(10px,2.5vh,30px);
@@ -116,7 +106,6 @@ html[data-ppgl="1"] .s-games [data-pp-target]{opacity:clamp(0,(var(--in) - .88) 
 .ac-meta{font-size:12px;margin-top:auto}
 .ac-go{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;max-width:100%;min-width:0}
 
-/* ===== 03 workshop: the spiral, spun up out of the accordion's pieces ===== */
 .s-work::before{content:"";position:absolute;inset:0;background:var(--work-bg);opacity:clamp(0,(var(--in) - .3) * 2.6,1)}
 .s-work{color:var(--work-fg)}
 .sg{position:absolute;inset:0;--w:200px}
@@ -146,7 +135,6 @@ html[data-ppgl="1"] .s-games [data-pp-target]{opacity:clamp(0,(var(--in) - .88) 
 .sg[data-paused="1"] .sg-pause-icon{width:0;height:0;border:0;border-left:10px solid currentColor;border-block:6px solid transparent}
 .sg-hint{position:absolute;left:var(--m);bottom:calc(var(--dock-h) + 22px);z-index:3;font-size:12px;opacity:clamp(0,(var(--asm,1) - .9) * 10,1)}
 
-/* ===== 04 projects: burnt in from light; the reel melts poster to poster; the dive into the tunnel ===== */
 .s-proj{background:var(--proj-bg);color:var(--proj-fg);opacity:clamp(0,(var(--in) - .82) * 8,1)}
 .reel{position:relative;height:100%;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--g);grid-template-rows:auto minmax(0,1fr);row-gap:clamp(10px,2vh,22px);
   padding-top:clamp(8px,2vh,22px);padding-bottom:clamp(8px,2vh,20px);transform-origin:62% 55%;transform:scale(calc(1 + var(--out) * var(--out) * 3));opacity:calc(1 - (var(--out) - .55) * 3)}
@@ -166,7 +154,6 @@ html[data-ppgl="1"] .s-games [data-pp-target]{opacity:clamp(0,(var(--in) - .88) 
 .tgo.mono{font:400 11px/1 var(--font-mono)}
 li.on .tdesc,li.on .tgo{display:block}
 
-/* ===== 05 system: the tunnel opens from the middle of the reel (an iris), the copy sits on solid blocks ===== */
 .s-sys{background:var(--sys-bg);color:var(--sys-fg);clip-path:circle(calc(var(--in) * var(--in) * 80vmax) at 50% 50%)}
 .as{position:absolute;inset:0;overflow:hidden}
 .as pre{font:400 10px/1 var(--font-mono);color:var(--ascii);white-space:pre;overflow:hidden;margin:0}
@@ -178,7 +165,6 @@ li.on .tdesc,li.on .tgo{display:block}
 .cells p{font-size:14px;line-height:1.45}
 .as-pause{position:absolute;z-index:3;right:var(--m);top:calc(var(--bar-h) + clamp(12px,3vh,36px));display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;cursor:pointer;font:400 12px/1 var(--font-mono)}
 
-/* ===== 06 contact: out of the light at the end of the tunnel ===== */
 .s-contact{background:var(--ct-bg);color:var(--ct-fg);clip-path:circle(calc(var(--in) * var(--in) * 80vmax) at 50% 50%)}
 .ct-in{height:100%;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.6vh,28px);max-width:1100px}
 .ct-title{opacity:clamp(0,(var(--in) - .6) * 4,1)}
@@ -186,7 +172,6 @@ html[data-ppgl="1"] .s-contact .ct-title{opacity:calc(clamp(0,(var(--in) - .6) *
 .ct-in > p{max-width:42ch}
 .ct-links a{display:inline-flex;align-items:center;min-height:44px}
 
-/* ===== 07 the end: the name reassembles ===== */
 .s-end{background:var(--end-bg);color:var(--end-fg);opacity:clamp(0,(var(--in) - .04) * 4,1)}
 .end-in{height:100%;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.4vh,26px)}
 html[data-ppgl="1"] .end-name{opacity:clamp(0,(var(--in) - .9) * 10,1)}
@@ -195,7 +180,6 @@ html[data-ppgl="1"] .end-name{opacity:clamp(0,(var(--in) - .9) * 10,1)}
 .end-foot a{display:inline-flex;align-items:center;min-height:44px}
 .again{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;cursor:pointer;background:none}
 
-/* ===== project pages: the poster stage sits under the scenes; it comes apart, then leaves ===== */
 .deck:not([data-view=home]){background:var(--bg)}
 .pstage{position:absolute;z-index:0;pointer-events:none;right:var(--m);top:calc(var(--bar-h) + 3vh);bottom:calc(var(--dock-h) + 3vh);width:56%;display:grid;place-items:center;perspective:1800px}
 .pstage[data-off="1"]{visibility:hidden}
@@ -221,7 +205,6 @@ html[data-ppgl="1"] .end-name{opacity:clamp(0,(var(--in) - .9) * 10,1)}
 .nextp{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding-top:18px}
 .nextp > span{flex:0 0 100%;font-size:13px}
 .nx{text-decoration:none}
-/* before-after on the Bowling page */
 .ba{height:100%;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--g);align-content:center;--x:46%}
 .ba-head{grid-column:1/5;display:flex;flex-direction:column;gap:14px;align-self:center}
 .ba-stage{grid-column:5/-1;position:relative;width:100%;max-height:calc(100dvh - var(--bar-h) - var(--dock-h) - 6vh);aspect-ratio:16/9;overflow:hidden;background:#222}
@@ -238,21 +221,17 @@ html[data-ppgl="1"] .end-name{opacity:clamp(0,(var(--in) - .9) * 10,1)}
 .ba-tag{position:absolute;top:12px;z-index:2;padding:4px 8px;font-size:12px;background:#111;color:#fff}
 .ba-tag.l{left:12px}.ba-tag.r{right:12px}
 
-/* ---------- the view transition: the reel's poster grows into the project page (and back) ---------- */
 ::view-transition-group(poster){animation-duration:var(--dur-morph);animation-timing-function:var(--ease-decel)}
 html[data-vt]::view-transition-old(root){animation:vt-out var(--dur-page) var(--ease-in) both}
 html[data-vt]::view-transition-new(root){animation:vt-iris var(--dur-morph) var(--ease-decel) both}
 @keyframes vt-iris{from{clip-path:inset(48% 48% 48% 48%)}to{clip-path:inset(0 0 0 0)}}
 @keyframes vt-out{to{opacity:.4;scale:.97}}
 
-/* ---------- tablets: the open panel drops its art so the copy and button fit ---------- */
 @media (max-width:1100px){
   .ac-art{display:none}
   .ac-body{width:auto;right:22px}
 }
 
-/* ---------- phones ---------- */
-/* on a phone the project hint runs over the poster: give it a paper backing so it stays readable */
 @media (max-width:760px){.ev-hint{position:relative;z-index:2;width:fit-content;background:var(--bg);padding:2px 6px;margin-left:-6px}}
 @media (max-width:760px){
   .bar nav{display:none}
@@ -300,7 +279,6 @@ html[data-vt]::view-transition-new(root){animation:vt-iris var(--dur-morph) var(
   .ba{align-content:center;row-gap:16px}
 }
 
-/* ---------- reduced motion: the same scenes as a scroll-snapped page, every effect still ---------- */
 html[data-motion=reduce]{scroll-snap-type:y mandatory}
 html[data-motion=reduce] .scene{position:relative;inset:auto;visibility:visible;min-height:100dvh;scroll-snap-align:start;--in:1 !important;--out:0 !important;--st:0;clip-path:none;contain:none}
 html[data-motion=reduce] :is(.fx-pp,.fx-db,.hint,.slate,.prog,.dp-canvas){display:none}
@@ -317,8 +295,6 @@ html[data-motion=reduce] .sg-world{position:relative;left:auto;top:auto;transfor
 html[data-motion=reduce] .sg-helix{left:50%;top:calc(var(--w) * .9);transform:none;transform-style:flat}
 html[data-motion=reduce] .sg-card{transform:rotate(calc((var(--i) - 3) * 9deg));transform-origin:50% 250%;transform-style:flat}
 html[data-motion=reduce] :is(.sg-card:hover,.sg-card:focus-visible){z-index:1}
-/* the still fan never flips: WebKit paints the 王 back over the face when transform-style is flat, so drop it;
-   and a phone-sized card keeps its words on the card (they spilled onto the dark page at 390) */
 html[data-motion=reduce] .sg-card::after{display:none}
 html[data-motion=reduce] .sg-face{overflow:hidden}
 @media (max-width:600px){html[data-motion=reduce] .sg-meta{display:none}html[data-motion=reduce] .sg-face{gap:4px;padding:10px}html[data-motion=reduce] .sg-go{font-size:11px}}

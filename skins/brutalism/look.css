@@ -1,10 +1,8 @@
-/* ===== Brutalism v3: design-system tokens (OKLCH colour, fluid clamp() type, motion) and the look =====
-   Anton, uppercase, on a 6-column grid; black on paper with one yellow; 3px rules, hard shadows, no radius. */
 :root{
-  --paper:oklch(96.2% .008 95);   /* #f4f2ec */
-  --paper-2:oklch(89.5% .01 95);  /* #dedbd3 */
-  --ink:oklch(14.5% 0 0);         /* #0a0a0a */
-  --yel:oklch(91.8% .188 104);    /* #ffe600 the one yellow: fields and bands, never text on paper */
+  --paper:oklch(96.2% .008 95);
+  --paper-2:oklch(89.5% .01 95);
+  --ink:oklch(14.5% 0 0);
+  --yel:oklch(91.8% .188 104);
   --mute:oklch(40% 0 0);
   --rule:3px;--hair:1.5px;
   --bg:var(--paper);--fg:var(--ink);--acc:var(--yel);--acc-2:var(--ink);
@@ -36,7 +34,6 @@
 .grid-bg,.s-hero,.s-games,.deck:not([data-view=home]){
   background:linear-gradient(to right,var(--ink) var(--hair),transparent var(--hair)) var(--m) 0/calc((100% - 2 * var(--m)) / var(--cols)) 100% repeat-x,var(--paper)}
 
-/* chrome */
 .bar{background:var(--paper);border-bottom:var(--rule) solid var(--ink);padding-right:0}
 .bar .who{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;font:700 15px/1 var(--font-body);letter-spacing:.04em}
 .bar .who .n{font-size:11px;letter-spacing:0}
@@ -60,7 +57,6 @@
 .hint kbd{border:2px solid var(--ink);background:var(--paper)}
 .slate{background:var(--yel);color:var(--ink);border:2px solid var(--ink);text-transform:uppercase}
 
-/* 01 hero: a print on the grid; the ink slab; the name in two hard lines, the second on a yellow band */
 .slab{grid-column:4/6;align-self:stretch;margin:0 calc(var(--g) * -.5);background:var(--ink);position:relative;z-index:1;
   transform-origin:50% 100%;transform:scaleY(calc(1 - var(--out) * 1.4))}
 .slab::after{content:"FIG. 01 · PRINT";position:absolute;left:8px;top:10px;font:400 11px/1 var(--font-mono);color:var(--yel)}
@@ -76,7 +72,6 @@
 .vb-btn{border:var(--rule) solid var(--ink);text-transform:uppercase;letter-spacing:.03em;font:700 16px/1 var(--font-body)}
 .vb-blob{border-radius:2px}
 
-/* 02 games: the print's points land as the words GAME ROOM */
 .g-head{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
 .g-copy{grid-column:1/-1;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--g);align-items:end}
 .g-copy .lab{grid-column:1/-1;margin-bottom:10px}
@@ -102,7 +97,6 @@
 .ac-art::before{content:"";position:absolute;left:18%;right:18%;aspect-ratio:1;top:44%;translate:0 -50%;background:var(--ink)}
 .ac-art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18%;background:var(--paper);border-top:var(--rule) solid var(--ink)}
 
-/* 03 workshop: an ink room; the spiral of game cards */
 .s-work::before{background:linear-gradient(to right,oklch(100% 0 0 / .12) var(--hair),transparent var(--hair)) var(--m) 0/calc((100% - 2 * var(--m)) / 6) 100% repeat-x,var(--ink)}
 .s-work .lab{background:var(--yel);color:var(--ink)}
 .s-work .lab b{color:var(--ink)}
@@ -122,7 +116,6 @@
 .sg-pause:focus-visible{outline-color:var(--yel);box-shadow:none}
 .sg-hint{color:var(--paper);text-transform:uppercase}
 
-/* 04 projects: the yellow room; the reel */
 .reel-head{border-bottom:var(--rule) solid var(--ink);padding-bottom:10px}
 .reel-head .lab{flex:0 0 auto;align-self:flex-start;order:-1}
 .reel-head h2{flex:0 0 100%;font-size:clamp(56px,8.4vw,132px)}
@@ -142,7 +135,6 @@ li.on .tno{color:var(--yel)}
 a.tile:hover{padding-left:16px}
 .tile:focus-visible{outline:4px solid var(--ink);outline-offset:-4px;box-shadow:inset 0 0 0 8px var(--yel)}
 
-/* 05 system: the tunnel in yellow on ink; the copy on paper slabs */
 .sys-copy{background:var(--paper);color:var(--ink);border:var(--rule) solid var(--ink);box-shadow:8px 8px 0 var(--yel)}
 .sys-copy h2{font-size:clamp(52px,7vw,112px)}
 .sys-copy h2 .dot{display:none}
@@ -155,7 +147,6 @@ a.tile:hover{padding-left:16px}
 .as-pause:hover{background:var(--yel);color:var(--ink)}
 .as-pause:focus-visible{outline-color:var(--yel);box-shadow:none}
 
-/* 06 contact: out of the tunnel into the yellow */
 .s-contact{background:linear-gradient(to right,oklch(14.5% 0 0 / .18) var(--hair),transparent var(--hair)) var(--m) 0/calc((100% - 2 * var(--m)) / 6) 100% repeat-x,var(--yel)}
 .ct-title{font-size:clamp(70px,13.4vw,230px)}
 .ct-title .ln{white-space:nowrap}
@@ -166,7 +157,6 @@ a.tile:hover{padding-left:16px}
 .s-contact{--vb-hover:var(--paper)}
 .ct-links a{font-weight:700;text-transform:uppercase;letter-spacing:.03em}
 
-/* 07 the end: ink; the name reassembles in paper */
 .s-end{background:linear-gradient(to right,oklch(100% 0 0 / .12) var(--hair),transparent var(--hair)) var(--m) 0/calc((100% - 2 * var(--m)) / 6) 100% repeat-x,var(--ink)}
 .end-name{width:100%}
 .end-name .ln{display:block;white-space:nowrap;width:max-content}
@@ -177,7 +167,6 @@ a.tile:hover{padding-left:16px}
 .again:hover{background:var(--yel);color:var(--ink)}
 .s-end :focus-visible{outline-color:var(--yel);box-shadow:none}
 
-/* project pages */
 .ev-poster{background:var(--paper);border:var(--rule) solid var(--ink);box-shadow:calc((1 - var(--e)) * 10px) calc((1 - var(--e)) * 10px) 0 var(--ink)}
 .ev-l{background:var(--paper);border:var(--rule) solid var(--ink)}
 .ev-l:nth-of-type(2){background:var(--yel)}
@@ -249,7 +238,6 @@ a.tile:hover{padding-left:16px}
   .st-in .lead{font-size:30px}
   .nx{font-size:48px}
 }
-/* the 6-column grid: the story and before-after spans */
 .st-in .lead{grid-column:1/5}
 .st-in .stack{grid-column:5/7}
 .ba-head{grid-column:1/3}

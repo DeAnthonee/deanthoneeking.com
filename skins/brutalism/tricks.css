@@ -1,17 +1,12 @@
-/* ===== Brutalism v4: editorial brutalism, riso and grunge pushed to the front =====
-   A second riso ink (fluorescent pink) joins the black and the yellow, but only in the tricks: the halftone
-   cover, the misregistered copies, the glitch fringe. Stamps in a deep red that holds 4.5:1 on paper and yellow. */
 :root{
-  --pink:oklch(64% .25 356);        /* riso fluorescent pink: shapes and fringes, never text */
-  --stamp:oklch(45% .19 27);        /* stamp red: 6:1 on paper, 6.9:1 on the yellow */
+  --pink:oklch(64% .25 356);
+  --stamp:oklch(45% .19 27);
   --tx-ink:var(--ink);--tx-glitch:var(--ink);--tx-acc:var(--yel);--tx-acc2:var(--pink);--tx-paper:var(--paper);
   --grain-o:.16;--gl-a:var(--pink);--gl-b:oklch(70% .14 215);
 }
 .knum{font:400 clamp(90px,19vh,190px)/1 var(--font-disp);color:transparent;-webkit-text-stroke:2px currentColor;opacity:.32;right:var(--m);bottom:calc(var(--dock-h) + 8px)}
 .s-hero .knum,.s-games .knum,.s-proj .knum{display:none}
 
-/* 01 hero: the poster recipe. A visible grid, the portrait three times (one a colour negative), the giant
-   headline spanning the grid, the main print in front of it, crop marks and numbers. */
 .s-hero .headline{grid-column:1/7;z-index:1}
 .s-hero .headline .l2{position:relative;z-index:3}
 .trip{position:absolute;inset:0;pointer-events:none;z-index:2}
@@ -36,7 +31,6 @@
 .headline .ch{text-shadow:.045em .03em 0 var(--pink)}
 .headline .l2 .ch{text-shadow:none}
 
-/* 02 games: a hard ticker over the dock, a red rubber stamp, cards that tilt and catch a light */
 .s-games{padding-bottom:calc(var(--dock-h) + 44px)}
 .mq-games{bottom:var(--dock-h);height:44px;display:flex;align-items:center;background:var(--ink);color:var(--yel);font:700 15px/1 var(--font-mono);text-transform:uppercase;letter-spacing:.06em;z-index:3;
   transform:translateY(calc(var(--out) * 60px))}
@@ -46,13 +40,11 @@
 .ac-panel::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.35),transparent 45%);transition:opacity .3s}
 .ac-panel.tilting::after{opacity:1}
 
-/* 03 workshop: a yellow synthwave floor and striped sun under the spiral; the title glitches in pink and cyan */
 .s-work{--grid-c:oklch(91.8% .188 104 / .5);--sun-c:var(--yel)}
 .s-work .synth{opacity:calc(clamp(0,(var(--in) - .4) * 2.5,1) * (1 - var(--out)))}
 .s-work .synth-sun{opacity:.9}
 .st-work{position:relative;display:inline-block;color:var(--yel);background:var(--ink);rotate:-4deg;margin:0 0 10px;font-size:clamp(16px,1.8vw,24px)}
 
-/* 04 projects: a riso screen and a misregistered pink block on the reel, a stamp by the title */
 .reel-stage{position:relative}
 .riso{position:absolute;inset:0;pointer-events:none;z-index:2;mix-blend-mode:multiply;opacity:.55;
   background:radial-gradient(circle,var(--pink) 2.2px,transparent 2.7px) 0 0/8px 8px;
@@ -61,13 +53,11 @@
 .reel-head{position:relative}
 .st-proj{left:min(42vw,420px);top:8px;rotate:6deg}
 
-/* 05 system: CRT over the yellow tunnel, a mono deploy ticker, torn paper copy */
 .mq-sys{bottom:calc(var(--dock-h) + 6px);z-index:2;color:var(--yel);font:400 12px/1 var(--font-mono);text-transform:uppercase;letter-spacing:.08em;opacity:.9}
 .sys-copy{clip-path:polygon(0 0,100% 0,100% 92%,96% 100%,91% 94%,85% 100%,78% 95%,71% 100%,63% 93%,55% 100%,47% 95%,40% 100%,31% 94%,24% 100%,16% 95%,9% 100%,3% 94%,0 100%)}
 .stat{color:var(--ink)}
 .stat b{font-size:20px;background:var(--yel);padding:0 4px}
 
-/* 06 contact: a wall of marquee type behind the call to action */
 .mq-wall{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:center;gap:0;overflow:hidden;z-index:0;
   font:400 clamp(80px,20vh,220px)/.9 var(--font-disp);text-transform:uppercase;rotate:-6deg;scale:1.15;opacity:calc(clamp(0,(var(--in) - .5) * 3,1) * (1 - var(--out) * 2))}
 .mq-wall .mq{position:relative}
@@ -77,7 +67,6 @@
 .s-contact .ct-in > p:not(.ct-links){background:var(--paper);border:var(--rule) solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:12px 16px;max-width:560px}
 .ct-title .ch{text-shadow:.04em .035em 0 var(--paper)}
 
-/* 07 end */
 .s-end .stamp.st-end{position:absolute;right:7%;top:9%;width:auto;height:auto;align-self:auto;color:var(--yel);background:transparent;font:400 clamp(40px,7vw,110px)/1 var(--font-disp);rotate:-9deg;border-width:6px}
 .mq-end{position:relative;margin:6px calc(var(--m) * -1);color:var(--yel);font:400 13px/1 var(--font-mono);text-transform:uppercase;letter-spacing:.1em;border-block:1.5px solid var(--yel);padding:8px 0}
 

@@ -5,15 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DeAnthonee King — Software Engineer</title>
 <meta name="description" content="Android &amp; Kotlin engineer. Builder and host of live multiplayer web games — play them right here.">
-<!-- Round five: a full-screen scene deck in two skins. One shared engine (js/), each skin's look and painters in
-     skins/<name>/, which trick plays on each scene change in skins/transitions.js. How to change any of it: DESIGN.md. -->
 <script>
-/* The skin picker (DESIGN.md). Which skin: ?skin=<name> in the URL, else PIN, else the one this browser was shown
-   before, else a weighted draw. The pick is stored, set on <html data-skin> before any stylesheet loads (no flash
-   of the other skin), and only that skin's stylesheet is fetched (both skins' painters.js are loaded; each registers itself). ?skin=reset forgets the stored pick. */
 (function () {
-  var WEIGHTS = { 'brutalism': 1, 'neo-swiss': 1 }; // a first visit's odds; 0 leaves a skin out of the draw
-  var PIN = '';                                     // a skin's name here shows it to everyone (?skin= still works)
+  var WEIGHTS = { 'brutalism': 1, 'neo-swiss': 1 };
+  var PIN = '';
   var KEY = 'deanthoneeking.skin';
   var ok = function (x) { return !!x && Object.prototype.hasOwnProperty.call(WEIGHTS, x); };
   var ls = null, q = null, s = null, k, r, t = 0;
@@ -27,8 +22,6 @@
   if (!ok(PIN)) { try { ls.setItem(KEY, s); } catch (e) {} }
   window.SKIN = s;
   document.documentElement.setAttribute('data-skin', s);
-  // the HTML ships the still, scroll-snapped page (data-motion=reduce) so it reads without JavaScript; with it, the
-  // deck starts in motion unless the system asks for less (js/deck.js then keeps it true to the toggle)
   document.documentElement.setAttribute('data-motion', matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'full');
   document.write('<link rel="stylesheet" href="/skins/' + s + '/skin.css">');
 })();
@@ -60,7 +53,6 @@
 
 <main class="deck" data-view="home" id="main">
 
-<!-- 01 · the hero: depth-parallax portrait; the venom-button; it dissolves (particle-portrait) into the Game Room -->
 <section class="scene s-hero" data-hash="top" data-name="The King" aria-labelledby="hero-h">
  <div class="hero-in">
   <div data-skin-only="brutalism" class="trip" aria-hidden="true"><figure class="tp tp-neg" data-z="-20"><img data-copy-of="hero" alt="" width="560" height="560"><figcaption class="mono">Fig. 01a · negative</figcaption></figure><figure class="tp tp-duo" data-z="16"><img data-copy-of="hero" alt="" width="560" height="560"><figcaption class="mono">Fig. 01b · riso</figcaption></figure><i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i></div>
@@ -84,7 +76,6 @@
  </div>
 </section>
 
-<!-- 02 · the Game Room: accordion of the live games; it blows apart (exploded-view) into the spiral -->
 <section class="scene s-games" data-hash="games" data-name="Game Room" aria-labelledby="games-h">
  <div class="g-head">
   <div data-skin-only="neo-swiss" class="g-mark" data-pp-target aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect x="10" y="10" width="80" height="9"/><rect x="16" y="45" width="68" height="8.5"/><rect x="4" y="81" width="92" height="10"/><rect x="45.5" y="10" width="9" height="76"/></svg></div>
@@ -104,7 +95,6 @@
  </nav>
 </section>
 
-<!-- 03 · the Workshop: spiral-gallery, big, spun up out of the accordion's pieces -->
 <section class="scene s-work" data-hash="workshop" data-name="Workshop" aria-labelledby="work-h">
  <div class="sg" data-fx="spiral">
   <div class="synth" aria-hidden="true"><div class="synth-sun"></div><div class="synth-floor"><i></i></div></div>
@@ -128,7 +118,6 @@
  </div>
 </section>
 
-<!-- 04 · Projects, burnt in from light (dither-burst); the reel melts poster to poster (liquid), a tile grows into its page -->
 <section class="scene s-proj" data-hash="projects" data-name="Projects" data-steps="4" aria-labelledby="proj-h">
  <div class="reel" data-fx="liquid">
   <header class="reel-head"><span class="lab mono" data-scramble data-stage style="--d:0"><b>04</b> Engineering · scroll the reel</span><span class="stamp st-proj" data-skin-only="brutalism" aria-hidden="true">Case files</span><span class="stamp st-proj" data-skin-only="neo-swiss" aria-hidden="true">Engineering</span><h2 id="proj-h" data-glitch>Projects<span class="dot">.</span></h2><p class="lq-count mono" aria-hidden="true"><b>01</b> / 04</p></header>
@@ -142,7 +131,6 @@
  </div>
 </section>
 
-<!-- 05 · the System: the ascii tunnel, full screen; the camera dives in from the reel and flies down it -->
 <section class="scene s-sys" data-hash="system" data-name="System" aria-labelledby="how-h">
  <div class="as" data-fx="ascii"><pre aria-hidden="true"></pre></div>
  <div class="scan" aria-hidden="true"></div>
@@ -161,7 +149,6 @@
  <button class="as-pause" type="button" aria-pressed="false"><span aria-hidden="true">❚❚</span> <span class="as-pause-label">Pause the tunnel</span></button>
 </section>
 
-<!-- 06 · Contact: out of the light at the end of the tunnel; the venom-button -->
 <section class="scene s-contact" data-hash="contact" data-name="Your move" aria-labelledby="ct-h">
  <div class="mq-wall" aria-hidden="true"><div class="mq mq-a" aria-hidden="true"><div class="mq-t"><span>Play a game now ✶ Play a game now ✶ </span><span>Play a game now ✶ Play a game now ✶ </span></div></div><div class="mq mq-b" aria-hidden="true" data-dir="rev"><div class="mq-t"><span>No installs ✶ Every phone ✶ One room code ✶ </span><span>No installs ✶ Every phone ✶ One room code ✶ </span></div></div><div class="mq mq-c" aria-hidden="true"><div class="mq-t"><span>Play a game now ✶ Play a game now ✶ </span><span>Play a game now ✶ Play a game now ✶ </span></div></div></div>
  <div class="ct-in">
@@ -176,7 +163,6 @@
  </div>
 </section>
 
-<!-- 07 · the end: the words come apart and the name reassembles from particles -->
 <section class="scene s-end" data-hash="end" data-name="The End" aria-labelledby="end-h">
  <div class="end-in">
   <span class="stamp st-end" data-skin-only="brutalism" aria-hidden="true">Fin.</span><span class="stamp st-end" data-skin-only="neo-swiss" aria-hidden="true">2026</span>
@@ -188,7 +174,6 @@
 </section>
 </main>
 
-<!-- InPlay: cover, anatomy (exploded-view), story -->
 <main class="deck" data-view="p-inplay" data-title="InPlay — DeAnthonee King" hidden>
  <h1 class="vh" id="h-inplay" tabindex="-1">InPlay: a case study</h1>
  <div class="pstage" aria-hidden="true"><div class="ev-art" data-z="12"><div class="ev-stack"><div class="ev-part ev-base" style="--z:-420"><span class="lno mono">The stack</span><span class="lt">Kotlin / Jetpack Compose / Firebase / Deep Links</span></div><div class="ev-part ev-l" style="--z:-60;--k:0"><span class="lno mono">01 — feature</span><span class="lt">Live gameplay</span></div><div class="ev-part ev-l" style="--z:-180;--k:1"><span class="lno mono">02 — feature</span><span class="lt">Verified App Links</span></div><div class="ev-part ev-l" style="--z:-300;--k:2"><span class="lno mono">03 — feature</span><span class="lt">Modern Android stack</span></div><img class="ev-part ev-poster" style="--z:120" data-poster="inplay" alt="" width="1200" height="900"></div></div></div>
@@ -219,7 +204,6 @@
  </section>
 </main>
 
-<!-- Bowling Stats: cover, anatomy (exploded-view), raw then read (before-after), story -->
 <main class="deck" data-view="p-bowling" data-title="Bowling Stats — DeAnthonee King" hidden>
  <h1 class="vh" id="h-bowling" tabindex="-1">Bowling Stats: a case study</h1>
  <div class="pstage" aria-hidden="true"><div class="ev-art" data-z="12"><div class="ev-stack"><div class="ev-part ev-base" style="--z:-420"><span class="lno mono">The stack</span><span class="lt">Computer Vision / Ball Tracking / Analytics</span></div><div class="ev-part ev-l" style="--z:-60;--k:0"><span class="lno mono">01 — feature</span><span class="lt">Ball tracking</span></div><div class="ev-part ev-l" style="--z:-180;--k:1"><span class="lno mono">02 — feature</span><span class="lt">Pinfall detection</span></div><div class="ev-part ev-l" style="--z:-300;--k:2"><span class="lno mono">03 — feature</span><span class="lt">Performance history</span></div><img class="ev-part ev-poster" style="--z:120" data-poster="bowling" alt="" width="1200" height="900"></div></div></div>

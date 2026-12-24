@@ -1,11 +1,8 @@
-/* motifs.js: line drawings each style paints into its posters, chapter cards and the lane frames.
-   c = { ink, paper, acc, mute, lw } (colours as CSS strings, lw the base line width). */
 window.MOTIF = (() => {
   const rr = (x, ctx, l, t, w, h, r) => { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(l, t, w, h, r) : ctx.rect(l, t, w, h); };
   function inplay(ctx, x, y, w, h, c) {
     const lw = c.lw;
     ctx.save(); ctx.lineWidth = lw; ctx.strokeStyle = c.ink; ctx.lineJoin = 'round';
-    // the web page on the left, the phone on the right, a deep link between them
     const bw = w * 0.42, bh = h * 0.5, bx = x, by = y + h * 0.22;
     ctx.fillStyle = c.paper; ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
     ctx.beginPath(); ctx.moveTo(bx, by + bh * 0.16); ctx.lineTo(bx + bw, by + bh * 0.16); ctx.stroke();
@@ -25,7 +22,6 @@ window.MOTIF = (() => {
       ctx.beginPath(); ctx.arc(px + pw * 0.18, ry, lw * 1.3, 0, 7); ctx.fill();
       ctx.fillRect(px + pw * 0.28, ry - lw * 0.8, pw * (0.55 - (i % 3) * 0.12), lw * 1.6);
     }
-    // the link: an arrow from the page into the phone
     ctx.strokeStyle = c.acc === c.paper ? c.ink : c.acc; ctx.lineWidth = lw * 2.2;
     const ax = bx + bw + lw * 3, ay = by + bh * 0.5, ex = px - lw * 4;
     ctx.beginPath(); ctx.moveTo(ax, ay); ctx.bezierCurveTo(ax + (ex - ax) * 0.5, ay - h * 0.25, ex - (ex - ax) * 0.3, ay - h * 0.2, ex, ay - h * 0.05); ctx.stroke();
@@ -45,7 +41,6 @@ window.MOTIF = (() => {
     ctx.lineWidth = lw * 0.5;
     for (let i = 1; i < 8; i++) { const f = i / 8; ctx.beginPath(); ctx.moveTo(cx - tw / 2 + tw * f, top); ctx.lineTo(cx - bw / 2 + bw * f, bot); ctx.stroke(); }
     pins(ctx, cx, top - h * 0.1, tw * 0.3, c.ink);
-    // the tracked path: a hook toward the pocket, with sample dots
     ctx.strokeStyle = c.acc; ctx.lineWidth = lw * 2.4; ctx.setLineDash([]);
     const P = (t) => [cx + bw * 0.2 * (1 - t) - tw * 0.1 * t + Math.sin(t * 3.1) * bw * 0.12 * (1 - t), bot - (bot - top) * t];
     ctx.beginPath(); for (let i = 0; i <= 40; i++) { const [px, py] = P(i / 40 * 0.92); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke();
@@ -81,7 +76,6 @@ window.MOTIF = (() => {
     for (let i = 0; i < 9; i++) ctx.fillRect(px + pw * 0.12, y + h * (0.12 + i * 0.09), pw * (0.76 - ((i * 37) % 5) * 0.08), lw * 1.3);
     ctx.restore();
   }
-  // A lane frame as a camera sees it; tracked adds the vision layer: path, speed, pin boxes, readout.
   function lane(ctx, w, h, tracked, c) {
     ctx.save();
     const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, c.dark); g.addColorStop(1, c.mid);
@@ -103,7 +97,6 @@ window.MOTIF = (() => {
     const [bx, by] = P(0.36), br = w * 0.045 * (1 - 0.36 * 0.6);
     const bg = ctx.createRadialGradient(bx - br * 0.3, by - br * 0.4, br * 0.1, bx, by, br);
     bg.addColorStop(0, c.ball2); bg.addColorStop(1, c.ball); ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(bx, by, br, 0, 7); ctx.fill();
-    // a little sensor grain on the raw frame
     if (!tracked) { ctx.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 900; i++) ctx.fillRect((i * 97.13) % w, (i * 57.71) % h, 1.5, 1.5); }
     if (tracked) {
       ctx.strokeStyle = c.acc; ctx.lineWidth = Math.max(2, w * 0.006); ctx.setLineDash([]);
