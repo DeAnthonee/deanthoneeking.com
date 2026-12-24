@@ -1,11 +1,3 @@
-/* deck.js: the shared scene-deck engine of the round-five deanthoneeking.com mocks.
-   The page never scrolls: every scene fills the screen and the deck holds one number, pos (0 = the first
-   scene, N-1 the last; a scene with data-steps="4" takes four places). Wheel, trackpad and touch scrub pos,
-   and the screen transforms with it; it snaps on release or past halfway. Keys and the rail play a whole
-   transition (700 ms, the emphasized curve, a small anticipation dip first). Each scene gets --in (0 to 1
-   as it arrives) and --out (0 to 1 as it leaves); CSS stages the copy off those two numbers and the
-   transitions below drive the effects (.claude/skills/motion-craft/effects/<slug>.md, adapted; gl.js inlined).
-   Reduced motion: the same scenes as a plain scroll-snapped page, every effect on its still version. */
 (() => {
 'use strict';
 const html = document.documentElement;
@@ -27,7 +19,6 @@ function rgb(css) {
   const d = x.getImageData(0, 0, 1, 1).data;
   return [d[0] / 255, d[1] / 255, d[2] / 255];
 }
-// cubic-bezier as a function of x, for the tweens (Newton steps, then bisection)
 function bez(x1, y1, x2, y2) {
   const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
   const X = (t) => ((ax * t + bx) * t + cx) * t, Y = (t) => ((ay * t + by) * t + cy) * t, dX = (t) => (3 * ax * t + 2 * bx) * t + cx;
@@ -40,13 +31,11 @@ function bez(x1, y1, x2, y2) {
     return Y(t);
   };
 }
-const EMPH = bez(0.2, 0, 0, 1);          // --ease-out: M3 emphasized
-const DECEL = bez(0.05, 0.7, 0.1, 1);    // --ease-decel: arrivals and snaps
-// anticipation: a 4% dip the wrong way over the first 12%, then the emphasized curve
+const EMPH = bez(0.2, 0, 0, 1);
+const DECEL = bez(0.05, 0.7, 0.1, 1);
 const ANTIC = (u) => (u < 0.12 ? -0.04 * Math.sin(Math.PI * u / 0.12) : EMPH((u - 0.12) / 0.88));
 window.ENGINE = { rgb, clamp, sstep };
 
-/* ---------- the motion setting: system first, the page toggle overrides ---------- */
 let forced = null;
 const toggles = $$('[data-motion-toggle]');
 function applyMotion() {
@@ -59,7 +48,6 @@ toggles.forEach((b) => b.addEventListener('click', () => { forced = !reduced(); 
 mq.addEventListener('change', () => { forced = null; applyMotion(); });
 applyMotion();
 
-/* ---------- GL: effects/gl.js, inlined ---------- */
 const GL = {
   QUAD: 'attribute vec2 a_pos; varying vec2 v_uv; void main(){ v_uv = a_pos * 0.5 + 0.5; gl_Position = vec4(a_pos, 0.0, 1.0); }',
   ctx(c, alpha) { try { return c.getContext('webgl', { alpha, antialias: false, premultipliedAlpha: true }) || null; } catch { return null; } },
@@ -99,7 +87,6 @@ const GL = {
   },
 };
 
-/* ---------- posters: one painted canvas per project, shared by the reel, the tiles and the pages ---------- */
 const PW = 1200, PH = 900;
 const posters = {};
 const fontsReady = document.fonts.ready;
@@ -118,7 +105,6 @@ const postersReady = fontsReady.then(() => {
   return posters;
 });
 
-/* ---------- fit: a [data-fit] line spans its box (capped by data-max) ---------- */
 function fitAll() {
   $$('[data-fit]').forEach((el) => {
     const box = el.closest('[data-fitbox]') || el.parentElement;
@@ -132,7 +118,6 @@ function fitAll() {
   $$('[data-fit-same]').forEach((el) => { const src = el.parentElement.querySelector(el.dataset.fitSame); if (src) el.style.fontSize = src.style.fontSize; });
 }
 
-/* ---------- pointer depth: one lerped pointer for every [data-z] layer (depth-parallax, layer form) ---------- */
 const ptr = { x: 0, y: 0, tx: 0, ty: 0, raf: 0, last: 0 };
 function ptrFrame(t) {
   ptr.raf = 0;
@@ -148,7 +133,6 @@ document.addEventListener('pointerleave', () => ptrAim(0, 0));
 addEventListener('motionchange', () => ptrAim(0, 0));
 $$('[data-z]').forEach((el) => el.style.setProperty('--dz', el.dataset.z));
 
-/* ---------- scene visibility, for the effects that run their own loops ---------- */
 const seen = (root) => {
   const v = root.closest('[data-view]'); if (v && v.hidden) return false;
   const s = root.closest('.scene'); if (!s) return true;
@@ -157,7 +141,6 @@ const seen = (root) => {
 const visBus = new Set();
 const visChanged = () => visBus.forEach((f) => f());
 
-/* ================= the deck ================= */
 const views = $$('[data-view]');
 const decks = new Map();
 let deck = null;
@@ -226,7 +209,7 @@ class Deck {
     dismissHint();
     this.loop();
   }
-  step(s, i) { // reduced motion: a stepped scene shows the asked step still
+  step(s, i) {
     this.put(s, '--st', i); for (const f of this.hooks) f(s._a + i, true, s);
   }
   jump(i) { this.tw = null; this.scrub = null; this.pos = clamp(i, 0, this.N - 1); this.render(); this.land(true); }
@@ -255,14 +238,12 @@ class Deck {
   }
 }
 
-/* ---------- the chrome: the rail with names, the NN / NN counter, the progress line ---------- */
 function buildRail(d) {
   railList.textContent = '';
   d.scenes.forEach((s) => {
     const li = document.createElement('li');
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'rail-b';
-    // the visible name starts the accessible name (WCAG 2.5.3); the position follows, read but not shown
     b.innerHTML = `<span class="rn mono" aria-hidden="true">${pad2(s._k + 1)}</span><span class="rl">${s.dataset.name}</span><span class="vh">, scene ${s._k + 1} of ${d.scenes.length}</span><i class="rf" aria-hidden="true"></i>`;
     b.addEventListener('click', () => d.goTo(s._a, { antic: true }));
     s._btn = b; li.appendChild(b); railList.appendChild(li);
@@ -286,7 +267,6 @@ function chrome(d) {
 let hintT = setTimeout(() => dismissHint(), 6500);
 function dismissHint() { clearTimeout(hintT); hint && hint.classList.add('gone'); }
 
-/* ---------- input: wheel and trackpad scrub, touch swipes, keys ---------- */
 let tch = null;
 addEventListener('touchstart', (e) => {
   if (reduced() || !deck || deck.tw || e.touches.length > 1) { tch = null; return; }
@@ -318,7 +298,7 @@ addEventListener('keydown', (e) => {
   if (!deck || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
   const tg = e.target;
   if (tg.closest && tg.closest('input,textarea,select,[contenteditable="true"]')) return;
-  if (reduced()) return; // the scroll-snapped page: the browser's own keys
+  if (reduced()) return;
   let d = 0;
   switch (e.key) {
     case 'ArrowDown': case 'PageDown': d = 1; break;
@@ -332,7 +312,6 @@ addEventListener('keydown', (e) => {
   deck.next(d, true);
 });
 
-/* ---------- reduced motion: the scroll-snapped page keeps the rail and counter true ---------- */
 const nearIO = new IntersectionObserver((es) => {
   let chg = false;
   for (const e of es) { const v = e.isIntersecting ? '1' : '0'; if (e.target.dataset.near !== v) { e.target.dataset.near = v; chg = true; } }
@@ -346,7 +325,6 @@ const midIO = new IntersectionObserver((es) => {
   }
 }, { rootMargin: '-45% 0px -45% 0px' });
 
-/* ================= particle-portrait: points that leave one thing and reform as another ================= */
 const PP = (() => {
   const canvas = $('.fx-pp');
   const gl = canvas && GL.ctx(canvas, true);
@@ -388,7 +366,6 @@ void main() { vec2 c = gl_PointCoord - 0.5; if (dot(c, c) > 0.25) discard; gl_Fr
   const sets = {};
   let shown = null;
 
-  // a white-on-clear mask of an element: an svg of rects, its .ln text lines, or its own text
   function mask(el, W, H) {
     const c = document.createElement('canvas'); c.width = Math.ceil(W); c.height = Math.ceil(H);
     const x = c.getContext('2d', { willReadFrequently: true });
@@ -424,7 +401,6 @@ void main() { vec2 c = gl_PointCoord - 0.5; if (dot(c, c) > 0.25) discard; gl_Fr
     for (let y = 0; y < h; y += g) for (let xx = 0; xx < w; xx += g) if (d[(Math.floor(y) * w + Math.floor(xx)) * 4 + 3] > 120) pts.push(xx, y);
     return pts;
   }
-  // from an <img>: its pixels, z from luminance; from an element: its mask, in one colour
   function build(set) {
     const W = innerWidth, H = innerHeight;
     const tgtEl = set.tgt(), srcEl = set.src();
@@ -504,7 +480,6 @@ void main() { vec2 c = gl_PointCoord - 0.5; if (dot(c, c) > 0.25) discard; gl_Fr
   return { draw, add, stale, ok: true };
 })();
 
-/* ================= depth-parallax: the portrait moves in depth with the pointer ================= */
 function depth(root) {
   const canvas = $('canvas', root), img = $('img', root);
   const gl = GL.ctx(canvas, true);
@@ -541,7 +516,6 @@ void main() {
   visBus.add(() => { lx = 9; ask(); });
   canvas.addEventListener('webglcontextlost', still);
   img.decode().then(() => {
-    // the depth map is made here, once: the blurred silhouette is near, the bright parts a little nearer
     const W = img.naturalWidth, H = img.naturalHeight;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d', { willReadFrequently: true });
@@ -566,7 +540,6 @@ void main() {
   }).catch((err) => { console.warn('depth-parallax: flat photo', err); still(); });
 }
 
-/* ================= dither-burst: one full-screen burn from light, between two scenes ================= */
 const DB = (() => {
   const canvas = $('.fx-db');
   const gl = canvas && GL.ctx(canvas, false);
@@ -616,7 +589,6 @@ void main() {
   return { draw };
 })();
 
-/* ================= liquid: the project reel melts one poster into the next ================= */
 function liquid(root, d) {
   const canvas = $('.lq-canvas', root), still = $('.lq-still', root);
   const tiles = $$('[data-tile]', root);
@@ -652,7 +624,6 @@ function liquid(root, d) {
     mark(clamp(Math.round(seg), 0, N - 1));
     if (scene.dataset.vis === '1' || R) render();
   });
-  // a tile that takes focus brings its poster up (keyboard), and hover does too on a mouse
   tiles.forEach((t, k) => {
     t.addEventListener('focusin', () => { if (reduced()) d.step(scene, k); else if (deck === d && d.scene() === scene) d.goTo(scene._a + k); });
     t.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && reduced()) d.step(scene, k); });
@@ -682,7 +653,6 @@ void main() {
   }).catch((err) => { console.warn('liquid: still posters', err); root.dataset.gl = '0'; });
 }
 
-/* ================= ascii: the tunnel, full screen, the camera flying down it ================= */
 function ascii(root) {
   const pre = $('pre', root), btn = $('.as-pause'), label = btn && $('.as-pause-label', btn);
   const RAMP = ' .:-=+*#%@';
@@ -743,7 +713,6 @@ function ascii(root) {
   return { set(boost, light) { A.boost = boost; A.light = light; if (!raf && seen(root) && !reduced()) draw(); } };
 }
 
-/* ================= spiral-gallery: the workshop's games, big, as their own scene ================= */
 function spiral(root) {
   const scene = $('.sg-scene', root), cards = $$('.sg-card', root);
   const btn = $('.sg-pause', root), label = btn && $('.sg-pause-label', btn);
@@ -767,7 +736,6 @@ function spiral(root) {
       const sx = (+c.dataset.ox || 0) * (1 - asm), sy = (+c.dataset.oy || 0) * (1 - asm), sr = (+c.dataset.or || 0) * (1 - asm);
       c.style.transform = `translate3d(${sx.toFixed(1)}vw, ${sy.toFixed(1)}vh, 0) rotateY(${a.toFixed(2)}deg) translateZ(${(G.R * (0.25 + 0.75 * asm)).toFixed(1)}px) translateY(${((3 - i) * G.rise).toFixed(1)}px) rotate(${sr.toFixed(1)}deg) scale(${(0.5 + 0.5 * asm).toFixed(3)})`;
       let f = Math.abs(a) < 62 && asm > 0.9 ? '1' : '0';
-      // edge-on or under 24px: hidden, so no sliver is ever a target
       { const r = c.getBoundingClientRect(); if (r.width < 24 || r.height < 24) f = 'tiny'; }
       if (asm < 0.5) f = 'tiny';
       if (c.dataset.face !== f) c.dataset.face = f;
@@ -815,7 +783,6 @@ function spiral(root) {
     });
     c.addEventListener('blur', () => { focused = null; sync(); });
   }
-  // the pointer turns it: drag with any pointer; a mouse also steers it from the sides
   scene.addEventListener('pointerdown', (e) => { swallow = false; if (reduced() || e.button) return; drag = { x: e.clientX, moved: 0, id: e.pointerId }; root.classList.remove('sg-ease'); sync(); });
   addEventListener('pointermove', (e) => {
     if (drag) { const dx = e.clientX - drag.x; drag.x = e.clientX; drag.moved += Math.abs(dx); turn += dx * DRAG; vel = -dx * 6; render(); return; }
@@ -837,7 +804,6 @@ function spiral(root) {
   return { assemble(a) { const n = clamp(a); if (Math.abs(n - asm) < 1e-4) return; asm = n; render(); } };
 }
 
-/* ================= venom-button: the call to action reaches for the pointer ================= */
 function venom(root) {
   const btn = $('.vb-btn', root), blobs = $$('.vb-blob', root);
   const NEAR = 300, REACH = 130, ALONG = [1, 0.8, 0.6, 0.42, 0.25], EASE = [0.09, 0.12, 0.15, 0.19, 0.24];
@@ -881,7 +847,6 @@ function venom(root) {
   root.dataset.running = '0'; sync(); root.dataset.ready = '1';
 }
 
-/* ================= before-after: the raw lane frame against the tracked one ================= */
 function beforeAfter(root) {
   const range = $('.ba-range', root);
   const paint = () => $$('canvas[data-lane]', root).forEach((c) => {
@@ -898,15 +863,12 @@ function beforeAfter(root) {
   root.dataset.running = '0'; root.dataset.ready = '1';
 }
 
-/* ================= the decks and their transitions ================= */
 const sceneOf = (d, cls) => d.scenes.find((s) => s.classList.contains(cls));
 for (const v of views) decks.set(v, new Deck(v));
 const home = decks.get(views.find((v) => v.dataset.view === 'home'));
 Object.assign(window.ENGINE, { decks, home, seen, visBus, GL, PP, DB, bez });
 Object.defineProperty(window.ENGINE, 'deck', { get: () => deck });
 
-// home: hero -(particle-portrait)-> games -(exploded-view into spiral)-> workshop -(dither-burst)-> projects
-//       -(liquid inside, then the dive)-> system (ascii) -(light at the end)-> contact (venom) -(particles)-> the end
 (() => {
   const d = home;
   const hero = sceneOf(d, 's-hero'), games = sceneOf(d, 's-games'), work = sceneOf(d, 's-work'), proj = sceneOf(d, 's-proj');
@@ -917,7 +879,6 @@ Object.defineProperty(window.ENGINE, 'deck', { get: () => deck });
   const sp = spiral($('[data-fx=spiral]', work));
   const as = ascii($('[data-fx=ascii]', sys));
   liquid($('[data-fx=liquid]', proj), d);
-  // the intro: the points fly in and settle into the portrait
   let intro = reduced() || !PP.ok ? 1 : 0, introT0 = 0;
   const introRun = (t) => {
     if (!introT0) introT0 = t;
@@ -933,27 +894,21 @@ Object.defineProperty(window.ENGINE, 'deck', { get: () => deck });
   } else html.dataset.intro = 'done';
   d.hooks.push((p, R) => {
     if (deck !== d) return;
-    // 1 -> 2: the portrait dissolves; its points reform as the Game Room mark
     const t1 = R ? 0 : clamp(p - hero._b);
-    // 6 -> 7: the call to action's words come apart and reassemble as the name
     const t6 = R ? 0 : clamp(p - con._b);
     if (!R && intro < 1 && p < 0.01) PP.draw('hero', { intro: 1 - Math.pow(1 - intro, 3), alpha: 1 });
     else if (t1 > 0.0005 && t1 < 0.9995) PP.draw('hero', { burst: sstep(0.04, 0.4, t1) * (1 - sstep(0.42, 0.85, t1)), morph: sstep(0.3, 0.82, t1), alpha: 1 - sstep(0.9, 1, t1), spin: t1 * 0.6 });
     else if (t6 > 0.0005 && t6 < 0.9995) PP.draw('end', { burst: sstep(0.02, 0.35, t6) * (1 - sstep(0.4, 0.85, t6)), morph: sstep(0.3, 0.85, t6), alpha: 1 - sstep(0.92, 1, t6) });
     else { PP.draw('hero', null); PP.draw('end', null); }
-    // 2 -> 3: the accordion blows apart; its pieces become the spiral, spun up
     sp.assemble(R ? 1 : sstep(0.25, 1, clamp(p - games._b)));
-    // 3 -> 4: a dither-burst burns the Projects scene in from light (one rise, one fall: no strobe)
     const t3 = R ? 0 : clamp(p - work._b);
     DB.draw(0.62 * (t3 < 0.5 ? sstep(0, 0.5, t3) : 1 - sstep(0.5, 0.92, t3)), sstep(0, 0.16, t3) * (1 - sstep(0.88, 1, t3)));
-    // 4 -> 5 and 5 -> 6: the camera dives into the tunnel, races down it, and comes out into the light
     const t4 = R ? 1 : clamp(p - proj._b), t5 = R ? 0 : clamp(p - sys._b);
     as.set((1 - t4) * 1.6 + t5 * 2.4, sstep(0.15, 1, t5));
   });
   addEventListener('resize', debounce(() => PP.stale && PP.stale()));
 })();
 
-// a project page: the cover poster comes apart into its feature layers (exploded-view), then leaves for the story
 for (const [v, d] of decks) {
   if (d === home) continue;
   const stage = $('.pstage', v);
@@ -970,12 +925,10 @@ for (const [v, d] of decks) {
 $$('[data-fx=depth]').forEach(depth);
 $$('[data-fx=venom]').forEach(venom);
 
-/* ================= the router: one deck per view, hash per scene, view transitions between pages ================= */
 const homeTitle = document.title;
 const named = [];
 function name(el, n = 'poster') { if (el) { el.style.viewTransitionName = n; named.push(el); } }
 function clearNames() { named.splice(0).forEach((el) => { el.style.viewTransitionName = ''; }); }
-// the anchors the one-page site had before the deck, so old links still land on their scene
 const ALIAS = { how: 'system' };
 function parse(hash) {
   let h = decodeURIComponent((hash || '').replace(/^#/, ''));
@@ -1006,7 +959,6 @@ function show(d, stop) {
 function go(href, from) {
   dismissHint();
   let { d, stop } = parse(href);
-  // back from a project page lands on that project's poster in the reel
   if (d === home && deck && deck !== home && href === '#projects') {
     const i = $$('[data-tile]', home.view).findIndex((t) => 'p-' + t.dataset.tile === deck.view.dataset.view);
     if (i > 0) stop += i;
@@ -1049,7 +1001,6 @@ addEventListener('motionchange', () => {
 for (const [, d] of decks) for (const s of d.scenes) { nearIO.observe(s); midIO.observe(s); }
 
 fontsReady.then(() => { fitAll(); deck && deck.render(); });
-// fonts.ready can settle before a skin's faces are even asked for (they load on first use), so refit when they land
 document.fonts.addEventListener('loadingdone', debounce(() => { fitAll(); deck && deck.render(); }, 50));
 new ResizeObserver(debounce(() => { fitAll(); deck && deck.render(); }, 80)).observe(document.body);
 const first = parse(location.hash);

@@ -1,9 +1,5 @@
-/* ===== v5: the arriving half ===== */
-/* staged copy runs on --ain: 0 as the cover starts to open (or, on an uncovered move, as v3 started it), 1 when it is
-   clear; each data-stage step follows the one before, so the copy arrives with the reveal, not after it */
 html[data-motion=full] [data-stage]{--a:clamp(0,(var(--ain,1) - var(--d,0) * .09) * 2.6,1)}
 html[data-motion=full] .s-end [data-stage]{--a:clamp(0,(var(--ain,1) - var(--d,0) * .06) * 3,1)}
-/* the arriving scene settles under the opening cover, each trick its own way (--s: 1 at the midpoint, 0 when clear) */
 html[data-motion=full] .scene[data-txin="1"]{--s:calc(1 - var(--ain,1))}
 html[data-tx=halftone] .scene[data-txin="1"]{scale:calc(1 + var(--s) * .06)}
 html[data-tx=shapes] .scene[data-txin="1"]{scale:calc(1 + var(--s) * .05)}
@@ -14,7 +10,5 @@ html[data-tx=glitch] .scene[data-txin="1"]{translate:calc(var(--s) * var(--s) * 
 html[data-tx=torn] .scene[data-txin="1"]{translate:calc(var(--s) * 3vw) 0;scale:calc(1 + var(--s) * .04)}
 html[data-tx=dither] .scene[data-txin="1"]{translate:calc(var(--s) * 2vw) calc(var(--s) * 2vh);scale:calc(1 + var(--s) * .03)}
 html[data-tx=grid] .scene[data-txin="1"]{scale:calc(1 + var(--s) * .04)}
-/* the spiral: an edge-on card goes transparent and lets the pointer through, but stays in the Tab order, so tabbing
-   while the helix turns never skips a card (visibility:hidden took it out, and WebKit skipped it mid-turn) */
 html[data-motion=full] .sg-card[data-face=tiny]{visibility:visible;opacity:0;pointer-events:none}
 html[data-motion=full] .sg-card[data-face=tiny]:focus{opacity:1}

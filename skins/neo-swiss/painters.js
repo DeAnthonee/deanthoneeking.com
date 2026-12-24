@@ -1,4 +1,3 @@
-/* swiss.style.js: the canvas painters for the Neo-Swiss v3 mock (posters, the chapter card, the lane). */
 (window.PAINTERS = window.PAINTERS || {})['neo-swiss'] = (() => {
   const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const C = () => ({ paper: tok('--paper'), paper2: tok('--paper-2'), ink: tok('--ink'), red: tok('--red'), redInk: tok('--red-ink'), mute: tok('--mute'), white: '#ffffff' });
@@ -28,16 +27,13 @@
     const pad = w * 0.05;
     ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, w, h);
     grid(ctx, w, h, pal.line, pad);
-    // the red disc: the one round thing on the sheet, behind the motif
     const R = h * 0.36;
     ctx.fillStyle = pal.dot === c.ink ? c.ink : c.red;
     ctx.beginPath(); ctx.arc(w - pad - R * 0.9, h - pad - R * 0.95, R, 0, 7); ctx.fill();
-    // top strip
     ctx.fillStyle = pal.fg; ctx.font = MONO(22); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; track(ctx, '0px');
     ctx.fillText(`${p.no} / 04 — Engineering`, pad, pad + 18);
     ctx.textAlign = 'right'; ctx.fillText('deanthoneeking.com', w - pad, pad + 18); ctx.textAlign = 'left';
     ctx.fillRect(pad, pad + 34, w - pad * 2, 3);
-    // the name, tight, with the red full stop
     const lines = p.lines;
     const size = Math.min(...lines.map((s, i) => fit(ctx, s + (i === lines.length - 1 ? '.' : ''), w - pad * 2, lines.length > 1 ? 230 : 300)));
     let y = pad + 44;
@@ -48,11 +44,9 @@
       ctx.fillStyle = pal.fg; ctx.fillText(s, pad - size * 0.04, y);
       if (i === lines.length - 1) { ctx.fillStyle = pal.dot; ctx.fillText('.', pad - size * 0.04 + m.width, y); }
     });
-    // the motif sits on the disc, in a paper card
     const bw = w * 0.4, bh = h * 0.36, bx = w - pad - bw, by = h - pad - bh;
     ctx.fillStyle = pal.box; ctx.fillRect(bx, by, bw, bh);
     window.MOTIF[p.slug](ctx, bx + bw * 0.08, by + bh * 0.1, bw * 0.84, bh * 0.8, { ink: c.ink, paper: c.paper, acc: c.red, lw: 4 });
-    // tagline and stack, bottom left, on the grid
     track(ctx, '0px');
     let ty = Math.max(y + 60, h * 0.6);
     if (p.tag) {
@@ -73,7 +67,6 @@
       cx += tw + 10;
     }
   }
-  // The chapter card the dither-burst burns: the cutout as a print beside the chapter's name.
   function chapter(ctx, w, h) {
     const c = C();
     ctx.fillStyle = c.paper; ctx.fillRect(0, 0, w, h);

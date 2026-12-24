@@ -1,5 +1,3 @@
-/* skins/neo-swiss/skin.css: the one stylesheet the picker loads for this skin. The order of the layers is the
-   cascade: shared structure, this skin's look, the shared tricks, this skin's tricks, the shared arrival. */
 @import url("/css/fonts.css");
 @import url("/css/base.css");
 @import url("look.css");
@@ -7,5 +5,4 @@
 @import url("tricks.css");
 @import url("/css/arrive.css");
 
-/* markup tagged for another skin stays hidden from the first paint until js/skin.js removes it */
 [data-skin-only]:not([data-skin-only~="neo-swiss"]){display:none !important}

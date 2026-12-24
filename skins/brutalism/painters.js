@@ -1,4 +1,3 @@
-/* brutalism.style.js: the canvas painters for the Brutalism v3 mock (posters, the chapter card, the lane). */
 (window.PAINTERS = window.PAINTERS || {})['brutalism'] = (() => {
   const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const C = () => ({ paper: tok('--paper'), ink: tok('--ink'), yel: tok('--yel') });
@@ -26,12 +25,10 @@
     const pad = w * 0.045, lw = 6;
     ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, w, h);
     ctx.globalAlpha = 0.5; rules(ctx, w, h, pal.fg, 6, 2); ctx.globalAlpha = 1;
-    // top strip
     ctx.fillStyle = pal.fg; ctx.font = MONO(22); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     ctx.fillText(`${p.no} / 04 — ENGINEERING`, pad, pad + 18);
     ctx.textAlign = 'right'; ctx.fillText('DEANTHONEEKING.COM', w - pad, pad + 18); ctx.textAlign = 'left';
     ctx.fillRect(0, pad + 36, w, lw);
-    // the name: one or two Anton lines filling the width, the last on a band
     let y = pad + 40;
     const lines = p.lines.map((s) => s.toUpperCase());
     const sizes = lines.map((s) => fitText(ctx, s, w - pad * 2, lines.length > 1 ? 250 : 360, ANTON));
@@ -46,7 +43,6 @@
       ctx.fillText(s, pad, top + asc + size * 0.02);
       y = top + asc + size * 0.06;
     });
-    // bottom: tagline and stack on the left, the motif in a ruled box on the right
     const by = Math.max(y + 30, h * 0.56), bh = h - by - pad;
     const bx = w * 0.5, bw = w - bx - pad;
     ctx.fillStyle = pal.box; ctx.fillRect(bx, by, bw, bh);
@@ -76,7 +72,6 @@
     ctx.font = ANTON(150); ctx.fillStyle = pal.fg; ctx.globalAlpha = 0.12; ctx.textAlign = 'left';
     ctx.fillText(p.no.slice(1), pad, h - pad); ctx.globalAlpha = 1;
   }
-  // The chapter card the dither-burst burns: the portrait as a halftone print beside the chapter's name.
   function chapter(ctx, w, h) {
     const c = C();
     ctx.fillStyle = c.paper; ctx.fillRect(0, 0, w, h);
