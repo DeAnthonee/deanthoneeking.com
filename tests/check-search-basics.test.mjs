@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -53,7 +54,7 @@ for (const [name, changes, expected] of [
   ['unnamed sitemap', { 'robots.txt': 'User-agent: *\nAllow: /\n' }, /does not name/],
   ['missing robots.txt', { 'robots.txt': null }, /robots\.txt: HTTP 404/],
   ['missing sitemap', { 'sitemap.xml': null }, /not a sitemap/],
-  ['private page', { 'sitemap.xml': sitemap('/', '/a/', '/cousin-photo-filter/') }, /private page/],
+  ['listed noindex page', { 'a/index.html': `<meta name="robots" content="noindex, nofollow">${page('A', 'About A')}` }, /\/a\/: noindex page/],
 ]) {
   test(`fails on ${name}`, async (t) => {
     const problems = await problemsFor(t, changes);
@@ -61,14 +62,38 @@ for (const [name, changes, expected] of [
   });
 }
 
+test('a noindex page may be left out of the sitemap', async (t) => {
+  const hidden = `<meta content="NOINDEX" name="robots">${page('Hidden', 'Not for search')}`;
+  assert.deepEqual(await problemsFor(t, { 'hidden.html': hidden }), []);
+});
+
 test('the longest robots rule wins and Googlebot has its own group', () => {
   assert.equal(googlebotAllowed('User-agent: *\nDisallow: /\nAllow: /a/', '/a/'), true);
   assert.equal(googlebotAllowed('User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /', '/a/'), true);
   assert.equal(googlebotAllowed('User-agent: *\nDisallow: /*.html$', '/x.html'), false);
 });
 
-test('the command exits non-zero when the site cannot be checked cleanly', () => {
-  const script = fileURLToPath(new URL('../scripts/check-search-basics.mjs', import.meta.url));
+const script = fileURLToPath(new URL('../scripts/check-search-basics.mjs', import.meta.url));
+
+test('the command exits 0 on this repo', () => {
   assert.equal(spawnSync(process.execPath, [script]).status, 0);
-  assert.notEqual(spawnSync(process.execPath, [script, 'http://127.0.0.1:1']).status, 0);
+});
+
+test('the command exits 1 and prints FAIL for a problem found at a URL', async (t) => {
+  const files = { ...good, 'a/index.html': page('', 'About A') };
+  const server = createServer((request, response) => {
+    const path = request.url.slice(1);
+    const body = files[path === '' || path.endsWith('/') ? `${path}index.html` : path];
+    response.writeHead(body === undefined ? 404 : 200);
+    response.end(body);
+  });
+  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  t.after(() => server.close());
+  const { code, stdout } = await new Promise((done) => {
+    execFile(process.execPath, [script, `http://127.0.0.1:${server.address().port}`],
+      (error, stdout) => done({ code: error?.code ?? 0, stdout }));
+  });
+  assert.equal(code, 1);
+  assert.match(stdout, /^FAIL https:\/\/deanthoneeking\.com\/a\/: missing title$/m);
+  assert.match(stdout, /^2 pages checked, 1 problems$/m);
 });

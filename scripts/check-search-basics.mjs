@@ -7,7 +7,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export const SITE = 'https://deanthoneeking.com';
 const REPO = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = { '.html': 'text/html', '.xml': 'application/xml', '.txt': 'text/plain' };
-const PRIVATE = /cousin[-_]?photo/i;
 
 async function serve(root) {
   const base = resolve(root);
@@ -37,7 +36,7 @@ async function htmlPages(root, dir = root) {
     if (entry.isDirectory()) found.push(...await htmlPages(root, path));
     else if (entry.name.endsWith('.html') && entry.name !== '404.html') {
       const web = relative(root, path).split(sep).join('/');
-      found.push(`${SITE}/${web.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '')}`);
+      found.push({ file: path, page: `${SITE}/${web.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '')}` });
     }
   }
   return found;
@@ -54,16 +53,19 @@ export function readTitle(html) {
   return tidy(headText(html).match(/<title[^>]*>([\s\S]*?)<\/title\s*>/i)?.[1]);
 }
 
-export function readDescription(html) {
+function readMeta(html, wanted) {
   for (const [tag] of headText(html).matchAll(/<meta\b(?:"[^"]*"|'[^']*'|[^'">])*>/gi)) {
     const attributes = {};
     for (const [, name, double, single] of tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
       attributes[name.toLowerCase()] = double ?? single;
     }
-    if (attributes.name?.toLowerCase() === 'description') return tidy(attributes.content);
+    if (attributes.name?.toLowerCase() === wanted) return tidy(attributes.content);
   }
   return '';
 }
+
+export const readDescription = (html) => readMeta(html, 'description');
+const isNoindex = (html) => /\bnoindex\b/i.test(readMeta(html, 'robots'));
 
 export function googlebotAllowed(robots, path) {
   const groups = [];
@@ -118,13 +120,14 @@ export async function check({ url, root = REPO } = {}) {
       : [];
     if (isSitemap && !listed.length) problems.push('/sitemap.xml: lists no pages');
     if (!url) {
-      for (const page of await htmlPages(resolve(root))) {
-        if (!listed.includes(page)) problems.push(`${page}: not listed in sitemap.xml`);
+      for (const { file, page } of await htmlPages(resolve(root))) {
+        if (!listed.includes(page) && !isNoindex(await readFile(file, 'utf8'))) {
+          problems.push(`${page}: not listed in sitemap.xml`);
+        }
       }
     }
 
     for (const page of [...new Set(listed)].sort()) {
-      if (PRIVATE.test(page)) problems.push(`${page}: private page must not be listed`);
       if (!page.startsWith(`${SITE}/`)) {
         problems.push(`${page}: not a ${SITE} address`);
         continue;
@@ -136,6 +139,7 @@ export async function check({ url, root = REPO } = {}) {
         problems.push(`${page}: HTTP ${response.status}`);
         continue;
       }
+      if (isNoindex(response.text)) problems.push(`${page}: noindex page must not be listed`);
       pages.push({ page, title: readTitle(response.text), description: readDescription(response.text) });
     }
   } finally {
